@@ -20,9 +20,22 @@ docker compose exec -it app php bin/create-admin.php
 
 برای توقف: `docker compose down`. Docker دادهٔ MySQL را در volume `mysql_data` و فایل‌های بارگذاری‌شده را در volume `uploads_data` نگه می‌دارد؛ هر دو با restart حفظ می‌شوند. فرمان `docker compose down -v` هر دو volume و تمام داده‌های محلی آن‌ها را حذف می‌کند؛ در کار واقعی از آن استفاده نکنید.
 
+## اجرای پروژه در Laragon
+
+پوشهٔ پروژه را در `C:\laragon\www\bejaniprs` قرار دهید، Apache و MySQL را از Laragon روشن کنید و در مرورگر `http://localhost/bejaniprs/` را باز کنید. فایل `index.php` در ریشهٔ پروژه درخواست‌ها را به برنامه می‌فرستد؛ مسیرهایی مانند `/apps` و `/about` و فایل CSS نیز با همین آدرس پایه کار می‌کنند. در Laragon، `mod_rewrite` باید فعال و `AllowOverride All` برای پوشهٔ `www` مجاز باشد. قواعد ریشه دسترسی مستقیم وب به فایل‌های کد، پیکربندی و ذخیره‌سازی را می‌بندند.
+
+برای راه‌اندازی نخستین‌بار، `.env.example` را به `.env` کپی کنید. در `.env`، مقادیر `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` و `DB_PASSWORD` را با اتصال MySQL لارگون خود هماهنگ کنید و `APP_STORAGE_PATH` را روی `storage/uploads` بگذارید. برنامه `.env` را می‌خواند و قوانین `.htaccess` مانع دانلود مستقیم آن می‌شوند. دیتابیس خالی با نام `DB_NAME` باید از قبل در MySQL ایجاد شده باشد. سپس در Terminal داخل پوشهٔ پروژه اجرا کنید:
+
+```powershell
+php bin/migrate.php
+php bin/create-admin.php
+```
+
+اگر Laragon برای پروژه دامنهٔ مجازی جداگانه تنظیم کرده و `DocumentRoot` آن مستقیماً همین پوشه است، همان دامنه را باز کنید؛ `index.php` مسیر پایه را به‌صورت خودکار تشخیص می‌دهد.
+
 ## اجرای مستقیم با PHP
 
-PHP 8.3 به‌همراه افزونه‌های `pdo_mysql` و `mbstring`، یک MySQL در دسترس و environment variables لازم است. از `.env.example` الگو بگیرید؛ PHP به‌تنهایی فایل `.env` را بارگذاری نمی‌کند.
+PHP 8.3 به‌همراه افزونه‌های `pdo_mysql` و `mbstring`، یک MySQL در دسترس و متغیرهای محیطی لازم است. برنامه در شروع، اگر فایل `.env` در ریشه موجود باشد، مقادیرش را می‌خواند؛ متغیرهایی که از قبل در محیط تنظیم شده‌اند اولویت دارند.
 
 ```bash
 php bin/migrate.php

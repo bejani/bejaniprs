@@ -13,7 +13,7 @@
         <div class="empty-state">
             <span class="empty-icon"><?= icon('grid') ?></span>
             <div><span class="eyebrow">قفسه در حال آماده‌شدن</span><h2>هنوز موردی برای نمایش نیست.</h2><p>وقتی آیتمی منتشر شود یا دسترسی خصوصی برای شما فعال شود، همین‌جا می‌بینیدش.</p></div>
-            <?php if (!$user): ?><a class="button button-outline" href="/login">ورود دعوت‌شدگان</a><?php endif; ?>
+            <?php if (!$user): ?><a class="button button-outline" href="<?= e(app_url('/login')) ?>">ورود دعوت‌شدگان</a><?php endif; ?>
         </div>
     <?php endif; ?>
 </section>

@@ -1,7 +1,7 @@
 # معماری و طراحی
 
 ## ساختار
-- برنامهٔ بدون فریم‌ورک PHP 8.3 با `public/` به‌عنوان تنها document root؛ `public/index.php` راه‌انداز و `public/router.php` مسیریاب PHP built-in server هستند.
+- برنامهٔ بدون فریم‌ورک PHP 8.3 با `public/` به‌عنوان document root تولیدی؛ `public/index.php` راه‌انداز و `public/router.php` مسیریاب PHP built-in server هستند. برای Laragon یک `index.php` ریشه درخواست‌ها را به برنامه می‌رساند و base path زیرپوشه را برای لینک‌ها حفظ می‌کند؛ `.htaccess` ریشه فقط assetهای عمومی را می‌گشاید و فایل‌های پروژه را مسدود می‌کند.
 - لایه‌های کوچک و جدا برای اتصال PDO، احراز هویت، CSRF، سیاست دسترسی، مخزن داده، ذخیرهٔ فایل، کنترل‌گرها و قالب‌های PHP.
 - MySQL با migrationهای نسخه‌دار و idempotent در `database/migrations/`؛ مهاجرت‌ها جدا از راه‌اندازی سرور اجرا می‌شوند.
 - تنظیمات از environment خوانده می‌شوند؛ `DATABASE_URL` برای MySQL مدیریت‌شده یا `DB_*` برای Docker/local. فایل‌های واقعی در `storage/uploads/` بیرون از `public/` قرار می‌گیرند.

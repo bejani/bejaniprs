@@ -4,7 +4,7 @@
     <div class="page-hero-copy"><span class="eyebrow-line"><span class="live-dot"></span><?= e($site['eyebrow']) ?></span><h1>سلام، من <?= e($site['owner_name']) ?> هستم.</h1><p><?= e($site['about']) ?></p>
         <?php if (!empty($site['location'])): ?><p class="profile-meta"><?= e($site['location']) ?></p><?php endif; ?>
         <div class="hero-actions">
-            <a class="button button-primary" href="/apps">رفتن به قفسهٔ اپ‌ها <?= icon('arrow') ?></a>
+            <a class="button button-primary" href="<?= e(app_url('/apps')) ?>">رفتن به قفسهٔ اپ‌ها <?= icon('arrow') ?></a>
             <?php if (!empty($site['email'])): ?><a class="button button-quiet" href="mailto:<?= e($site['email']) ?>">ارسال پیام</a><?php endif; ?>
         </div>
     </div>

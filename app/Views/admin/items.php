@@ -5,8 +5,8 @@ $form = $editing ?? ['id' => '', 'kind' => 'app', 'title' => '', 'slug' => '', '
 <section class="admin-page-heading"><div><span class="section-index">مدیریت محتوا</span><h1><?= $editing ? 'ویرایش آیتم' : 'قفسهٔ اپ‌ها و محتوا' ?></h1><p>هر آیتم می‌تواند عمومی یا خصوصی باشد؛ فایل‌ها فقط پس از بررسی مجوز دانلود می‌شوند.</p></div></section>
 <div class="admin-content-grid">
     <section class="admin-panel editor-panel">
-        <div class="panel-heading"><div><span class="eyebrow"><?= $editing ? 'ویرایش' : 'مورد تازه' ?></span><h2><?= $editing ? e($form['title']) : 'ساخت آیتم تازه' ?></h2></div><?php if ($editing): ?><a class="tiny-link" href="/admin/items">لغو ویرایش</a><?php endif; ?></div>
-        <form action="/admin/items" method="post" enctype="multipart/form-data" class="form-stack admin-form">
+        <div class="panel-heading"><div><span class="eyebrow"><?= $editing ? 'ویرایش' : 'مورد تازه' ?></span><h2><?= $editing ? e($form['title']) : 'ساخت آیتم تازه' ?></h2></div><?php if ($editing): ?><a class="tiny-link" href="<?= e(app_url('/admin/items')) ?>">لغو ویرایش</a><?php endif; ?></div>
+        <form action="<?= e(app_url('/admin/items')) ?>" method="post" enctype="multipart/form-data" class="form-stack admin-form">
             <input type="hidden" name="_csrf" value="<?= e($csrfToken) ?>"><input type="hidden" name="id" value="<?= (int) ($form['id'] ?? 0) ?>">
             <div class="form-row"><div><label for="kind">نوع</label><select id="kind" name="kind"><option value="app" <?= ($form['kind'] ?? '') === 'app' ? 'selected' : '' ?>>اپلیکیشن</option><option value="content" <?= ($form['kind'] ?? '') === 'content' ? 'selected' : '' ?>>محتوا</option></select></div><div><label for="visibility">دسترسی</label><select id="visibility" name="visibility"><option value="public" <?= ($form['visibility'] ?? '') === 'public' ? 'selected' : '' ?>>عمومی؛ همه</option><option value="private" <?= ($form['visibility'] ?? '') === 'private' ? 'selected' : '' ?>>خصوصی؛ با مجوز</option></select></div></div>
             <label for="title">عنوان</label><input id="title" name="title" required maxlength="140" value="<?= e($form['title'] ?? '') ?>">

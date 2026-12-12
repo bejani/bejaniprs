@@ -3,6 +3,29 @@
 declare(strict_types=1);
 
 define('APP_ROOT', dirname(__DIR__));
+
+$environmentFile = APP_ROOT . '/.env';
+if (is_file($environmentFile) && is_readable($environmentFile)) {
+    foreach (file($environmentFile, FILE_IGNORE_NEW_LINES) ?: [] as $line) {
+        $line = trim($line);
+        if ($line === '' || str_starts_with($line, '#')
+            || !preg_match('/\A([A-Z_][A-Z0-9_]*)\s*=\s*(.*)\z/', $line, $match)) {
+            continue;
+        }
+        $name = $match[1];
+        if (getenv($name) !== false) {
+            continue;
+        }
+        $value = trim($match[2]);
+        if (strlen($value) >= 2 && (($value[0] === '"' && str_ends_with($value, '"'))
+            || ($value[0] === "'" && str_ends_with($value, "'")))) {
+            $value = substr($value, 1, -1);
+        }
+        putenv($name . '=' . $value);
+        $_ENV[$name] = $value;
+    }
+}
+
 date_default_timezone_set('Asia/Tehran');
 
 require_once APP_ROOT . '/app/Support/helpers.php';

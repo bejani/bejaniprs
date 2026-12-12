@@ -14,11 +14,11 @@ $kindLabel = ($item['kind'] ?? '') === 'content' ? 'محتوا' : 'اپلیکی�
     <div class="item-glyph" aria-hidden="true"><?= ($item['kind'] ?? '') === 'content' ? 'ن.' : 'ب.' ?></div>
     <div class="item-card-copy">
         <?php if (!empty($item['category'])): ?><span class="eyebrow"><?= e($item['category']) ?></span><?php endif; ?>
-        <h3><a href="/apps/<?= rawurlencode((string) $item['slug']) ?>"><?= e($item['title']) ?></a></h3>
+        <h3><a href="<?= e(app_url('/apps/' . rawurlencode((string) $item['slug']))) ?>"><?= e($item['title']) ?></a></h3>
         <p><?= e($item['summary']) ?></p>
     </div>
     <div class="item-card-bottom">
         <span><?= e($kindLabel) ?> · <?= e(format_date($item['created_at'] ?? null)) ?></span>
-        <a class="round-arrow" href="/apps/<?= rawurlencode((string) $item['slug']) ?>" aria-label="نمایش <?= e($item['title']) ?>"><?= icon('arrow') ?></a>
+        <a class="round-arrow" href="<?= e(app_url('/apps/' . rawurlencode((string) $item['slug']))) ?>" aria-label="نمایش <?= e($item['title']) ?>"><?= icon('arrow') ?></a>
     </div>
 </article>
