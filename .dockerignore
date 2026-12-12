@@ -1,0 +1,8 @@
+.git
+.env
+.env.*
+!.env.example
+storage/uploads/**
+storage/tmp/**
+*.log
+.DS_Store

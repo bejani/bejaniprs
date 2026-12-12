@@ -1,0 +1,2 @@
+<?php $pageTitle = 'صفحه پیدا نشد'; ?>
+<section class="error-page page-shell"><span class="error-code">404</span><span class="eyebrow">این مسیر در دسترس نیست</span><h1><?= e($message ?? 'صفحه پیدا نشد یا دسترسی آن برای شما فعال نیست.') ?></h1><p>اگر انتظار داشتید این مورد را ببینید، از مدیر بخواهید دسترسی‌تان را بررسی کند.</p><a class="button button-primary" href="/">بازگشت به خانه <?= icon('arrow') ?></a></section>

@@ -1,0 +1,40 @@
+<?php
+
+declare(strict_types=1);
+
+require dirname(__DIR__) . '/app/bootstrap.php';
+
+use App\Security\AccessPolicy;
+use App\Support\Slug;
+
+$checks = 0;
+$expect = static function (bool $condition, string $name) use (&$checks): void {
+    $checks++;
+    if (!$condition) {
+        fwrite(STDERR, "FAIL: {$name}\n");
+        exit(1);
+    }
+    echo "PASS: {$name}\n";
+};
+
+$publishedPublic = ['status' => 'published', 'visibility' => 'public'];
+$publishedPrivate = ['status' => 'published', 'visibility' => 'private'];
+$draftPublic = ['status' => 'draft', 'visibility' => 'public'];
+$guest = null;
+$member = ['id' => 4, 'role' => 'member', 'is_active' => 1];
+$admin = ['id' => 1, 'role' => 'admin', 'is_active' => 1];
+$inactiveAdmin = ['id' => 1, 'role' => 'admin', 'is_active' => 0];
+
+$expect(AccessPolicy::canView($publishedPublic, $guest, false), 'public published item is visible to guests');
+$expect(!AccessPolicy::canView($publishedPrivate, $guest, false), 'private item is hidden from guests');
+$expect(!AccessPolicy::canView($publishedPrivate, $member, false), 'private item is hidden without a grant');
+$expect(AccessPolicy::canView($publishedPrivate, $member, true), 'private item is visible to an assigned member');
+$expect(!AccessPolicy::canView($draftPublic, $member, false), 'draft is hidden from a member');
+$expect(AccessPolicy::canView($draftPublic, $admin, false), 'admin can preview a draft');
+$expect(!AccessPolicy::canView($publishedPrivate, $inactiveAdmin, true), 'inactive admin has no access');
+$expect(AccessPolicy::canManage($admin), 'active admin can manage');
+$expect(!AccessPolicy::canManage($member), 'member cannot manage');
+$expect(Slug::make('daily-notes for 2026') === 'daily-notes-for-2026', 'slug normalization');
+$expect((bool) preg_match('/\Aitem-[a-f0-9]{8}\z/', Slug::make('یادداشت فارسی'),), 'non-Latin slug gets a safe unique fallback');
+
+echo "\n{$checks} checks passed.\n";

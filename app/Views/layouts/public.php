@@ -1,0 +1,53 @@
+<?php
+$documentTitle = isset($pageTitle) ? $pageTitle . ' | ' . $site['site_title'] : $site['site_title'];
+?>
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f5f0">
+    <meta name="description" content="<?= e($site['intro']) ?>">
+    <title><?= e($documentTitle) ?></title>
+    <link rel="stylesheet" href="/assets/site.css">
+</head>
+<body class="public-site">
+<a class="skip-link" href="#main-content">رفتن به محتوا</a>
+<header class="site-header">
+    <div class="header-inner">
+        <a class="brand" href="/" aria-label="صفحهٔ اصلی <?= e($site['owner_name']) ?>">
+            <span class="brand-mark">b<span>.</span></span>
+            <span class="brand-copy"><strong><?= e($site['owner_name']) ?></strong><small>فضای دیجیتال شخصی</small></span>
+        </a>
+        <nav class="main-nav" aria-label="ناوبری اصلی"><a href="/apps">اپ‌ها و محتوا</a><a href="/about">دربارهٔ من</a></nav>
+        <div class="header-actions">
+            <?php if ($user): ?>
+                <?php if (($user['role'] ?? '') === 'admin'): ?><a class="admin-shortcut" href="/admin">مدیریت</a><?php endif; ?>
+                <span class="user-chip"><?= icon('user', 'icon') ?><span><?= e($user['display_name']) ?></span></span>
+                <form action="/logout" method="post" class="inline-form"><input type="hidden" name="_csrf" value="<?= e($csrfToken) ?>"><button class="icon-button" type="submit" aria-label="خروج"><?= icon('logout') ?></button></form>
+            <?php else: ?>
+                <a class="login-link" href="/login"><?= icon('lock') ?><span>ورود خصوصی</span></a>
+            <?php endif; ?>
+        </div>
+    </div>
+</header>
+<main id="main-content">
+    <div class="flash-stack" aria-live="polite">
+        <?php if ($notice): ?><div class="flash flash-success" role="status"><?= e($notice) ?></div><?php endif; ?>
+        <?php if ($problem): ?><div class="flash flash-error" role="alert"><?= e($problem) ?></div><?php endif; ?>
+    </div>
+    <?= $pageContent ?>
+</main>
+<footer class="site-footer">
+    <div class="footer-inner">
+        <a class="brand brand-footer" href="/"><span class="brand-mark">b<span>.</span></span><span class="brand-copy"><strong><?= e($site['owner_name']) ?></strong><small>ساخته‌شده برای استفادهٔ واقعی</small></span></a>
+        <p>ابزارها و ایده‌هایی که اینجا جای خودشان را پیدا می‌کنند.</p>
+        <div class="footer-links">
+            <?php if (!empty($site['github'])): ?><a href="<?= e($site['github']) ?>" target="_blank" rel="noopener noreferrer">GitHub</a><?php endif; ?>
+            <?php if (!empty($site['email'])): ?><a href="mailto:<?= e($site['email']) ?>">ارتباط</a><?php endif; ?>
+            <span>© <?= date('Y') ?> <?= e($site['owner_name']) ?></span>
+        </div>
+    </div>
+</footer>
+</body>
+</html>
