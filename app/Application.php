@@ -176,6 +176,11 @@ final class Application
 
     private static function environmentValuePresent(string $key): bool
     {
-        return trim((string) getenv($key)) !== '';
+        foreach ([$_ENV[$key] ?? null, $_SERVER[$key] ?? null, getenv($key)] as $value) {
+            if ($value !== null && $value !== false && trim((string) $value) !== '') {
+                return true;
+            }
+        }
+        return false;
     }
 }

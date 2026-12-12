@@ -22,8 +22,11 @@ if (is_file($environmentFile) && is_readable($environmentFile)) {
             || ($value[0] === "'" && str_ends_with($value, "'")))) {
             $value = substr($value, 1, -1);
         }
-        putenv($name . '=' . $value);
+        if (function_exists('putenv')) {
+            putenv($name . '=' . $value);
+        }
         $_ENV[$name] = $value;
+        $_SERVER[$name] = $value;
     }
 }
 

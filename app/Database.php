@@ -39,7 +39,7 @@ final class Database
             PDO::ATTR_TIMEOUT => 5,
         ];
 
-        $url = trim((string) getenv('DATABASE_URL'));
+        $url = self::envValue('DATABASE_URL');
         if ($url !== '') {
             $parts = parse_url($url);
             if (!is_array($parts) || !in_array(strtolower((string) ($parts['scheme'] ?? '')), ['mysql', 'mysqls'], true)) {
@@ -58,23 +58,33 @@ final class Database
             return [$dsn, rawurldecode((string) ($parts['user'] ?? '')), rawurldecode((string) ($parts['pass'] ?? '')), $options];
         }
 
-        $host = trim((string) getenv('DB_HOST'));
-        $database = trim((string) getenv('DB_NAME'));
-        $username = (string) getenv('DB_USER');
-        $password = (string) getenv('DB_PASSWORD');
+        $host = self::envValue('DB_HOST');
+        $database = self::envValue('DB_NAME');
+        $username = self::envValue('DB_USER');
+        $password = self::envValue('DB_PASSWORD');
         if ($host === '' || $database === '' || $username === '') {
             throw new RuntimeException('تنظیمات MySQL کامل نیستند؛ DATABASE_URL یا متغیرهای DB_* را تنظیم کنید.');
         }
-        $ca = trim((string) getenv('DB_SSL_CA'));
+        $ca = self::envValue('DB_SSL_CA');
         if ($ca !== '' && is_file($ca) && defined('PDO::MYSQL_ATTR_SSL_CA')) {
             $options[\PDO::MYSQL_ATTR_SSL_CA] = $ca;
             if (defined('PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT')) {
                 $options[\PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
             }
         }
-        $port = (int) (getenv('DB_PORT') ?: 3306);
+        $port = (int) (self::envValue('DB_PORT') ?: 3306);
         $dsn = sprintf('mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4;connect_timeout=5', $host, $port, $database);
         return [$dsn, $username, $password, $options];
+    }
+
+    private static function envValue(string $key): string
+    {
+        foreach ([$_ENV[$key] ?? null, $_SERVER[$key] ?? null, getenv($key)] as $value) {
+            if ($value !== null && $value !== false && trim((string) $value) !== '') {
+                return (string) $value;
+            }
+        }
+        return '';
     }
 
     /** @param array<string, mixed> $query */
