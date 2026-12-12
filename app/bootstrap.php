@@ -13,7 +13,8 @@ if (is_file($environmentFile) && is_readable($environmentFile)) {
             continue;
         }
         $name = $match[1];
-        if (getenv($name) !== false) {
+        $existingValue = getenv($name);
+        if ($existingValue !== false && trim($existingValue) !== '') {
             continue;
         }
         $value = trim($match[2]);
