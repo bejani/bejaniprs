@@ -105,7 +105,24 @@ final class Application
 
     private static function debugEnabled(): bool
     {
-        return filter_var(getenv('APP_DEBUG') ?: 'false', FILTER_VALIDATE_BOOLEAN);
+        $setting = getenv('APP_DEBUG');
+        $environmentFile = APP_ROOT . '/.env';
+        if (is_readable($environmentFile)) {
+            foreach (file($environmentFile, FILE_IGNORE_NEW_LINES) ?: [] as $line) {
+                $line = ltrim(trim($line), "\xEF\xBB\xBF");
+                if (!preg_match('/\AAPP_DEBUG\s*=\s*(.*)\z/', $line, $match)) {
+                    continue;
+                }
+                $setting = trim($match[1]);
+                if (strlen($setting) >= 2 && (($setting[0] === '"' && str_ends_with($setting, '"'))
+                    || ($setting[0] === "'" && str_ends_with($setting, "'")))) {
+                    $setting = substr($setting, 1, -1);
+                }
+                break;
+            }
+        }
+
+        return filter_var($setting ?: 'false', FILTER_VALIDATE_BOOLEAN);
     }
 
     private function safeDiagnosticMessage(Throwable $exception): string
