@@ -10,9 +10,9 @@ use Throwable;
 final class Storage
 {
     private const ALLOWED = [
-        'apk' => ['application/vnd.android.package-archive', 'application/octet-stream'],
-        'ipa' => ['application/octet-stream', 'application/zip', 'application/x-zip-compressed'],
-        'zip' => ['application/zip', 'application/x-zip-compressed', 'application/octet-stream'],
+        'apk' => ['application/vnd.android.package-archive', 'application/octet-stream', 'application/zip', 'application/x-zip-compressed', 'application/x-zip'],
+        'ipa' => ['application/octet-stream', 'application/zip', 'application/x-zip-compressed', 'application/x-zip', 'application/x-itunes-ipa'],
+        'zip' => ['application/zip', 'application/x-zip-compressed', 'application/x-zip', 'application/x-compressed', 'application/octet-stream'],
         'pdf' => ['application/pdf', 'application/octet-stream'],
         'png' => ['image/png'],
         'jpg' => ['image/jpeg'],
@@ -32,6 +32,13 @@ final class Storage
         $this->root = $configured === ''
             ? APP_ROOT . '/storage/uploads'
             : (str_starts_with($configured, '/') ? $configured : APP_ROOT . '/' . $configured);
+    }
+
+    public static function mimeMatchesExtension(string $extension, string $mime): bool
+    {
+        $extension = strtolower($extension);
+        $mime = strtolower(trim($mime));
+        return in_array($mime, self::ALLOWED[$extension] ?? [], true);
     }
 
     /** @param array<string, mixed> $file @return array{key:string,name:string,mime:string,size:int} */
@@ -60,8 +67,12 @@ final class Storage
         }
         $finfo = new \finfo(FILEINFO_MIME_TYPE);
         $mime = $finfo->file((string) $file['tmp_name']) ?: 'application/octet-stream';
-        if (!in_array($mime, self::ALLOWED[$extension], true)) {
-            throw new RuntimeException('نوع واقعی فایل با پسوند آن هم‌خوانی ندارد.');
+        if (!self::mimeMatchesExtension($extension, $mime)) {
+            throw new RuntimeException(sprintf(
+                'نوع فایل «%s» تشخیص داده شد و با پسوند .%s هم‌خوانی ندارد.',
+                $mime,
+                $extension
+            ));
         }
 
         $this->ensureRoot();

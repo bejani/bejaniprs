@@ -7,6 +7,7 @@ require dirname(__DIR__) . '/app/bootstrap.php';
 
 use App\Security\AccessPolicy;
 use App\Support\Slug;
+use App\Support\Storage;
 
 $checks = 0;
 $expect = static function (bool $condition, string $name) use (&$checks): void {
@@ -40,5 +41,9 @@ $expect(app_url('/apps') === '/bejaniprs/apps', 'page links retain a Laragon sub
 $expect(app_url('/assets/site.css') === '/bejaniprs/assets/site.css', 'asset links retain a Laragon subdirectory base path');
 $expect(Slug::make('daily-notes for 2026') === 'daily-notes-for-2026', 'slug normalization');
 $expect((bool) preg_match('/\Aitem-[a-f0-9]{8}\z/', Slug::make('یادداشت فارسی'),), 'non-Latin slug gets a safe unique fallback');
+$expect(Storage::mimeMatchesExtension('apk', 'application/zip'), 'APK accepts the ZIP MIME reported by common Laragon Fileinfo builds');
+$expect(Storage::mimeMatchesExtension('ipa', 'application/x-itunes-ipa'), 'IPA accepts its platform-specific MIME type');
+$expect(Storage::mimeMatchesExtension('zip', 'application/x-zip-compressed'), 'ZIP accepts the common Windows compressed MIME type');
+$expect(!Storage::mimeMatchesExtension('png', 'application/zip'), 'ZIP content is not accepted for a PNG extension');
 
 echo "\n{$checks} checks passed.\n";
