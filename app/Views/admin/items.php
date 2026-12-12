@@ -1,0 +1,29 @@
+<?php
+$pageTitle = 'اپ‌ها و محتوا';
+$form = $editing ?? ['id' => '', 'kind' => 'app', 'title' => '', 'slug' => '', 'summary' => '', 'body' => '', 'category' => '', 'accent' => 'violet', 'visibility' => 'public', 'status' => 'draft', 'featured' => 0, 'file_key' => null, 'original_name' => null];
+?>
+<section class="admin-page-heading"><div><span class="section-index">مدیریت محتوا</span><h1><?= $editing ? 'ویرایش آیتم' : 'قفسهٔ اپ‌ها و محتوا' ?></h1><p>هر آیتم می‌تواند عمومی یا خصوصی باشد؛ فایل‌ها فقط پس از بررسی مجوز دانلود می‌شوند.</p></div></section>
+<div class="admin-content-grid">
+    <section class="admin-panel editor-panel">
+        <div class="panel-heading"><div><span class="eyebrow"><?= $editing ? 'ویرایش' : 'مورد تازه' ?></span><h2><?= $editing ? e($form['title']) : 'ساخت آیتم تازه' ?></h2></div><?php if ($editing): ?><a class="tiny-link" href="/admin/items">لغو ویرایش</a><?php endif; ?></div>
+        <form action="/admin/items" method="post" enctype="multipart/form-data" class="form-stack admin-form">
+            <input type="hidden" name="_csrf" value="<?= e($csrfToken) ?>"><input type="hidden" name="id" value="<?= (int) ($form['id'] ?? 0) ?>">
+            <div class="form-row"><div><label for="kind">نوع</label><select id="kind" name="kind"><option value="app" <?= ($form['kind'] ?? '') === 'app' ? 'selected' : '' ?>>اپلیکیشن</option><option value="content" <?= ($form['kind'] ?? '') === 'content' ? 'selected' : '' ?>>محتوا</option></select></div><div><label for="visibility">دسترسی</label><select id="visibility" name="visibility"><option value="public" <?= ($form['visibility'] ?? '') === 'public' ? 'selected' : '' ?>>عمومی؛ همه</option><option value="private" <?= ($form['visibility'] ?? '') === 'private' ? 'selected' : '' ?>>خصوصی؛ با مجوز</option></select></div></div>
+            <label for="title">عنوان</label><input id="title" name="title" required maxlength="140" value="<?= e($form['title'] ?? '') ?>">
+            <label for="slug">نشانی کوتاه (حروف انگلیسی/عدد/خط تیره)</label><input id="slug" name="slug" maxlength="110" dir="ltr" placeholder="مثلاً daily-notes" value="<?= e($form['slug'] ?? '') ?>">
+            <label for="summary">خلاصه</label><textarea id="summary" name="summary" rows="2" maxlength="280"><?= e($form['summary'] ?? '') ?></textarea>
+            <label for="body">توضیحات</label><textarea id="body" name="body" rows="6" maxlength="20000" placeholder="متن ساده؛ HTML اجرا نمی‌شود."><?= e($form['body'] ?? '') ?></textarea>
+            <div class="form-row"><div><label for="category">دسته‌بندی</label><input id="category" name="category" maxlength="80" value="<?= e($form['category'] ?? '') ?>"></div><div><label for="accent">رنگ کارت</label><select id="accent" name="accent"><?php foreach (['violet' => 'بنفش', 'coral' => 'مرجانی', 'lime' => 'لیمویی', 'blue' => 'آبی'] as $key => $label): ?><option value="<?= e($key) ?>" <?= ($form['accent'] ?? '') === $key ? 'selected' : '' ?>><?= e($label) ?></option><?php endforeach; ?></select></div></div>
+            <label for="attachment">فایل همراه (اختیاری)</label><input id="attachment" name="attachment" type="file" accept=".apk,.ipa,.zip,.pdf,.png,.jpg,.jpeg,.webp,.txt,.md,.csv,.json"><small class="field-note">حداکثر <?= (int) (getenv('APP_MAX_UPLOAD_MB') ?: 50) ?> مگابایت. فایل‌ها از پوشهٔ عمومی وب جدا نگهداری می‌شوند.</small>
+            <?php if (!empty($form['original_name'])): ?><p class="current-file">فایل فعلی: <a href="/download/<?= (int) $form['id'] ?>"><?= e($form['original_name']) ?></a></p><?php endif; ?>
+            <div class="form-row"><div><label for="status">وضعیت</label><select id="status" name="status"><option value="draft" <?= ($form['status'] ?? '') === 'draft' ? 'selected' : '' ?>>پیش‌نویس</option><option value="published" <?= ($form['status'] ?? '') === 'published' ? 'selected' : '' ?>>منتشرشده</option></select></div><label class="check-label"><input type="checkbox" name="featured" value="1" <?= !empty($form['featured']) ? 'checked' : '' ?>> نمایش در اولویت</label></div>
+            <div class="form-actions"><button class="button button-primary" type="submit" name="action" value="save">ذخیرهٔ آیتم</button><?php if ($editing): ?><button class="button button-danger" type="submit" name="action" value="delete">حذف آیتم</button><?php endif; ?></div>
+        </form>
+    </section>
+    <section class="admin-panel list-panel">
+        <div class="panel-heading"><div><span class="eyebrow">موجودی</span><h2>آیتم‌های ثبت‌شده</h2></div><span class="count-badge"><?= count($items) ?></span></div>
+        <?php if ($items): ?><div class="admin-list">
+            <?php foreach ($items as $item): ?><article class="admin-list-item"><div class="admin-list-main"><span class="kind-pill"><?= $item['kind'] === 'content' ? 'محتوا' : 'اپلیکیشن' ?></span><h3><a href="/admin/items?id=<?= (int) $item['id'] ?>"><?= e($item['title']) ?></a></h3><p><?= e($item['slug']) ?> · <?= e($item['visibility'] === 'private' ? 'خصوصی' : 'عمومی') ?> · <?= e($item['status'] === 'published' ? 'منتشرشده' : 'پیش‌نویس') ?></p></div><span class="grant-count"><?= (int) $item['grant_count'] ?> دسترسی</span></article><?php endforeach; ?>
+        </div><?php else: ?><div class="admin-empty"><span>✳</span><p>اولین اپ یا محتوایت را از فرم کناری اضافه کن.</p></div><?php endif; ?>
+    </section>
+</div>

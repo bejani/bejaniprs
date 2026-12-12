@@ -1,0 +1,42 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8080:3000"
+    environment:
+      APP_ENV: ${APP_ENV:-local}
+      APP_URL: ${APP_URL:-http://localhost:8080}
+      APP_STORAGE_PATH: /var/www/html/storage/uploads
+      APP_COOKIE_SECURE: ${APP_COOKIE_SECURE:-false}
+      APP_MAX_UPLOAD_MB: ${APP_MAX_UPLOAD_MB:-50}
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: ${MYSQL_DATABASE:-bejani_apps}
+      DB_USER: ${MYSQL_USER:-bejani}
+      DB_PASSWORD: ${MYSQL_PASSWORD:-development-only-change-me}
+    volumes:
+      - uploads_data:/var/www/html/storage/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-bejani_apps}
+      MYSQL_USER: ${MYSQL_USER:-bejani}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-development-only-change-me}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-dev-root-only-change-me}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p$${MYSQL_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  mysql_data:
+  uploads_data:

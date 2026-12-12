@@ -1,0 +1,12 @@
+<?php $pageTitle = 'نمای کلی'; ?>
+<section class="admin-page-heading"><div><span class="section-index">فضای شخصی / مدیریت</span><h1>خوش آمدید، <?= e($user['display_name'] ?? '') ?>.</h1><p>از اینجا می‌توانید محتوا و مجوزهای دسترسی را کنترل کنید.</p></div><a class="button button-primary" href="/admin/items">ساخت آیتم تازه <?= icon('plus') ?></a></section>
+<section class="stats-grid">
+    <article class="stat-card stat-violet"><span>منتشرشده</span><strong><?= (int) $publishedCount ?></strong><small>آیتم عمومی یا خصوصی</small></article>
+    <article class="stat-card stat-coral"><span>خصوصی</span><strong><?= (int) $privateCount ?></strong><small>با دسترسی انتخابی</small></article>
+    <article class="stat-card stat-lime"><span>کاربران فعال</span><strong><?= (int) $userCount ?></strong><small>حساب‌های دعوت‌شده</small></article>
+    <article class="stat-card stat-blue"><span>پیش‌نویس</span><strong><?= (int) $draftCount ?></strong><small>هنوز منتشر نشده</small></article>
+</section>
+<section class="admin-welcome-grid">
+    <article class="admin-info-card"><span class="eyebrow">گام بعدی</span><h2>قفسه‌ات را پر کن.</h2><p>اپ یا محتوای تازه بساز، سطح دسترسی‌اش را تعیین کن و اگر لازم است فایل همراهش را بارگذاری کن. فایل‌ها از مسیر عمومی وب قابل دسترسی مستقیم نیستند.</p><a class="text-link" href="/admin/items">مدیریت اپ‌ها و محتوا <?= icon('arrow') ?></a></article>
+    <article class="admin-info-card invite-card"><span class="eyebrow">برای افراد خاص</span><h2>دسترسی را دقیق بده.</h2><p>برای هر نفر حساب جدا بساز و فقط آیتم‌های خصوصی موردنیازش را انتخاب کن. ثبت‌نام عمومی خاموش است.</p><a class="text-link" href="/admin/users">مدیریت کاربران <?= icon('arrow') ?></a></article>
+</section>
