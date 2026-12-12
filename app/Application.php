@@ -20,10 +20,6 @@ final class Application
             $method = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'));
             $path = parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH);
             $path = is_string($path) ? rawurldecode($path) : '/';
-            if ($path === '/__support-db-diagnostic') {
-                $this->databaseDiagnostic($method);
-                return;
-            }
             $user = Auth::user();
 
             if ($path === '/login') {
@@ -93,7 +89,9 @@ final class Application
             (new SiteController($user))->notFound();
         } catch (Throwable $exception) {
             error_log('Application request failed: ' . $exception::class);
-            $message = 'فعلاً امکان نمایش این صفحه نیست. اتصال MySQL و اجرای migrationها را بررسی کنید.';
+            $message = self::debugEnabled()
+                ? $this->safeDiagnosticMessage($exception)
+                : 'فعلاً امکان نمایش این صفحه نیست. اتصال MySQL و اجرای migrationها را بررسی کنید.';
             render_view('errors/unavailable', [
                 'site' => app_settings(),
                 'user' => null,
@@ -105,81 +103,58 @@ final class Application
         }
     }
 
-    private function databaseDiagnostic(string $method): void
+    private static function debugEnabled(): bool
     {
-        header('Cache-Control: no-store, max-age=0');
-        $expectedToken = trim((string) getenv('APP_DIAGNOSTIC_TOKEN'));
+        return filter_var(getenv('APP_DEBUG') ?: 'false', FILTER_VALIDATE_BOOLEAN);
+    }
 
-        if ($method === 'GET') {
-            if ($expectedToken === '') {
-                http_response_code(404);
-                return;
-            }
-            header('Content-Type: text/html; charset=utf-8');
-            echo '<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><title>بررسی موقت اتصال</title><form method="post" action="/__support-db-diagnostic"><label>کد تشخیص موقت <input type="password" name="token" required autocomplete="off"></label> <button type="submit">بررسی</button></form></html>';
-            return;
+    private function safeDiagnosticMessage(Throwable $exception): string
+    {
+        $cause = $exception;
+        while ($cause->getPrevious() instanceof Throwable) {
+            $cause = $cause->getPrevious();
         }
 
-        $providedToken = $_POST['token'] ?? '';
-        if ($method !== 'POST' || $expectedToken === '' || !is_string($providedToken)
-            || !hash_equals($expectedToken, $providedToken)) {
-            http_response_code(404);
-            return;
-        }
+        $errorInfo = $cause instanceof \PDOException ? ($cause->errorInfo ?? []) : [];
+        $sqlState = $errorInfo[0] ?? $cause->getCode();
+        $driverCode = isset($errorInfo[1]) && is_numeric($errorInfo[1]) ? (int) $errorInfo[1] : null;
+        $reason = match ($driverCode) {
+            1044 => 'کاربر MySQL اجازهٔ دسترسی به پایگاه‌داده را ندارد',
+            1045 => 'MySQL نام کاربری یا رمز را نپذیرفت',
+            1049 => 'نام پایگاه‌داده در سرور MySQL پیدا نشد',
+            2002 => 'اتصال به میزبان MySQL برقرار نشد یا میزبان در دسترس نیست',
+            2005 => 'نام میزبان MySQL توسط DNS پیدا نشد',
+            default => match ($sqlState) {
+                '42S02' => 'جدول موردنیاز پیدا نشد',
+                '42S22' => 'ستون موردنیاز پیدا نشد',
+                default => 'خطای برنامه یا دیتابیس؛ کد پایین را بررسی کنید',
+            },
+        };
+        $stateText = is_string($sqlState) && preg_match('/\A[A-Z0-9]{5}\z/', $sqlState)
+            ? $sqlState
+            : 'ناموجود';
+        $driverText = $driverCode === null ? 'ناموجود' : (string) $driverCode;
+        $environment = sprintf(
+            ' .env=%s; DB_HOST=%s; DB_NAME=%s; DB_USER=%s; DB_PASSWORD=%s; DATABASE_URL=%s; pdo_mysql=%s',
+            is_readable(APP_ROOT . '/.env') ? 'خوانا' : 'نیست/خوانا نیست',
+            self::environmentValuePresent('DB_HOST') ? 'تنظیم' : 'خالی',
+            self::environmentValuePresent('DB_NAME') ? 'تنظیم' : 'خالی',
+            self::environmentValuePresent('DB_USER') ? 'تنظیم' : 'خالی',
+            self::environmentValuePresent('DB_PASSWORD') ? 'تنظیم' : 'خالی',
+            self::environmentValuePresent('DATABASE_URL') ? 'تنظیم' : 'خالی',
+            extension_loaded('pdo_mysql') ? 'فعال' : 'غیرفعال',
+        );
 
-        header('Content-Type: application/json; charset=utf-8');
-        $result = [
-            'php_version' => PHP_VERSION,
-            'extensions' => [
-                'pdo' => extension_loaded('pdo'),
-                'pdo_mysql' => extension_loaded('pdo_mysql'),
-                'mbstring' => extension_loaded('mbstring'),
-            ],
-            'env_file_readable' => is_readable(APP_ROOT . '/.env'),
-            'configuration_present' => [
-                'DATABASE_URL' => self::environmentValuePresent('DATABASE_URL'),
-                'DB_HOST' => self::environmentValuePresent('DB_HOST'),
-                'DB_PORT' => self::environmentValuePresent('DB_PORT'),
-                'DB_NAME' => self::environmentValuePresent('DB_NAME'),
-                'DB_USER' => self::environmentValuePresent('DB_USER'),
-                'DB_PASSWORD' => self::environmentValuePresent('DB_PASSWORD'),
-            ],
-            'mysql_connection' => 'not_checked',
-            'apps_query' => 'not_checked',
-        ];
-
-        $pdo = null;
-        try {
-            $pdo = Database::connection();
-            $result['mysql_connection'] = 'ok';
-            $statement = $pdo->prepare("SELECT DISTINCT i.*, (a.item_id IS NOT NULL) AS is_assigned
-                FROM items i
-                LEFT JOIN user_item_access a ON a.item_id = i.id AND a.user_id = :user_id
-                WHERE i.status = 'published'
-                  AND (i.visibility = 'public' OR a.item_id IS NOT NULL)
-                ORDER BY i.featured DESC, i.created_at DESC");
-            $statement->execute(['user_id' => 0]);
-            $statement->fetch();
-            $result['apps_query'] = 'ok';
-            $result['status'] = 'ok';
-        } catch (Throwable $exception) {
-            $cause = $exception;
-            while ($cause->getPrevious() instanceof Throwable) {
-                $cause = $cause->getPrevious();
-            }
-            $errorInfo = $cause instanceof \PDOException ? ($cause->errorInfo ?? []) : [];
-            $sqlState = $errorInfo[0] ?? $cause->getCode();
-            $result['status'] = 'error';
-            $result['failure_stage'] = $pdo instanceof \PDO ? 'apps_query' : 'mysql_connection';
-            $result['error'] = [
-                'exception' => $cause::class,
-                'sqlstate' => is_string($sqlState) && preg_match('/\A[A-Z0-9]{5}\z/', $sqlState) ? $sqlState : null,
-                'driver_code' => isset($errorInfo[1]) && is_numeric($errorInfo[1]) ? (int) $errorInfo[1] : null,
-                'source' => basename($cause->getFile()) . ':' . $cause->getLine(),
-            ];
-        }
-
-        echo json_encode($result, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        return sprintf(
+            'تشخیص موقت: %s؛ SQLSTATE=%s؛ driver=%s؛ %s؛ فایل=%s:%d%s',
+            $reason,
+            $stateText,
+            $driverText,
+            $cause::class,
+            basename($cause->getFile()),
+            $cause->getLine(),
+            $environment,
+        );
     }
 
     private static function environmentValuePresent(string $key): bool
