@@ -4,6 +4,7 @@ RewriteEngine On
 
 # Public assets are exposed from public/assets; all other project files stay private.
 RewriteRule ^index\.php$ - [END]
+RewriteRule ^$ index.php [END]
 RewriteRule ^assets/(.+)$ public/assets/$1 [END]
 RewriteRule ^\. - [F,END]
 RewriteRule ^(?:app|bin|config|database|docker|public|storage|tests|vendor)(?:/|$) - [F,END,NC]
