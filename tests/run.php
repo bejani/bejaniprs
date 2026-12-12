@@ -50,5 +50,9 @@ $expect(Storage::mimeMatchesExtension('apk', 'application/zip'), 'APK accepts th
 $expect(Storage::mimeMatchesExtension('ipa', 'application/x-itunes-ipa'), 'IPA accepts its platform-specific MIME type');
 $expect(Storage::mimeMatchesExtension('zip', 'application/x-zip-compressed'), 'ZIP accepts the common Windows compressed MIME type');
 $expect(!Storage::mimeMatchesExtension('png', 'application/zip'), 'ZIP content is not accepted for a PNG extension');
+$supabaseKey = 'supabase:items/' . str_repeat('a', 48) . '.apk';
+$expect(Storage::isSupabaseKey($supabaseKey), 'Supabase object keys use the provider prefix and a safe random filename');
+$expect(strlen($supabaseKey) <= 80, 'Supabase object keys fit the existing file_key database column');
+$expect(!Storage::isSupabaseKey('supabase:items/../../private.apk'), 'Supabase object keys reject traversal paths');
 
 echo "\n{$checks} checks passed.\n";

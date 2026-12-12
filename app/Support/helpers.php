@@ -15,6 +15,16 @@ function app_url(string $path = '/'): string
     return $basePath . '/' . ltrim($path, '/');
 }
 
+function app_env(string $key, string $default = ''): string
+{
+    foreach ([$_ENV[$key] ?? null, $_SERVER[$key] ?? null, getenv($key)] as $value) {
+        if ($value !== null && $value !== false && trim((string) $value) !== '') {
+            return (string) $value;
+        }
+    }
+    return $default;
+}
+
 function is_post(): bool
 {
     return strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) === 'POST';

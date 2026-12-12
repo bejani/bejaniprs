@@ -7,6 +7,7 @@ namespace App\Controllers;
 use App\Database;
 use App\Repositories\ItemRepository;
 use App\Support\Storage;
+use Throwable;
 
 final class DownloadController extends BaseController
 {
@@ -30,7 +31,27 @@ final class DownloadController extends BaseController
             return;
         }
 
-        $path = (new Storage())->path((string) $item['file_key']);
+        $storage = new Storage();
+        $fileKey = (string) $item['file_key'];
+        if (Storage::isSupabaseKey($fileKey)) {
+            try {
+                $url = $storage->createSignedDownloadUrl($fileKey, (string) ($item['original_name'] ?: 'download'));
+            } catch (Throwable $exception) {
+                error_log('Cloud download signing failed: ' . $exception::class);
+                render_view('errors/unavailable', ['message' => 'فضای دریافت فایل موقتاً در دسترس نیست.'], 'public', 503);
+                return;
+            }
+            if ($url === null) {
+                $this->notFound();
+                return;
+            }
+            header('Cache-Control: no-store, private');
+            header('Referrer-Policy: no-referrer');
+            header('Location: ' . $url, true, 302);
+            return;
+        }
+
+        $path = $storage->path($fileKey);
         if ($path === null) {
             $this->notFound();
             return;
@@ -38,6 +59,7 @@ final class DownloadController extends BaseController
         $name = str_replace(["\r", "\n", '"', '\\'], '', (string) ($item['original_name'] ?: 'download'));
         header('Content-Type: application/octet-stream');
         header('X-Content-Type-Options: nosniff');
+        header('Cache-Control: no-store, private');
         header('Content-Length: ' . (string) filesize($path));
         header('Content-Disposition: attachment; filename="download"; filename*=UTF-8\'\'' . rawurlencode($name));
         readfile($path);
