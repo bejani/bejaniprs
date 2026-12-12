@@ -6,8 +6,8 @@ $selected = array_map('intval', $assignedIds ?? []);
 <section class="admin-page-heading"><div><span class="section-index">حساب‌های دعوتی</span><h1><?= $editing ? 'ویرایش دسترسی کاربر' : 'مدیریت کاربران' ?></h1><p>برای هر فرد حساب جدا بسازید و فقط موارد موردنیازش را مشخص کنید.</p></div></section>
 <div class="admin-content-grid users-layout">
     <section class="admin-panel editor-panel">
-        <div class="panel-heading"><div><span class="eyebrow"><?= $editing ? 'حساب موجود' : 'حساب تازه' ?></span><h2><?= $editing ? e($form['display_name']) : 'دعوت یک کاربر' ?></h2></div><?php if ($editing): ?><a class="tiny-link" href="/admin/users">لغو ویرایش</a><?php endif; ?></div>
-        <form action="/admin/users" method="post" class="form-stack admin-form">
+        <div class="panel-heading"><div><span class="eyebrow"><?= $editing ? 'حساب موجود' : 'حساب تازه' ?></span><h2><?= $editing ? e($form['display_name']) : 'دعوت یک کاربر' ?></h2></div><?php if ($editing): ?><a class="tiny-link" href="<?= e(app_url('/admin/users')) ?>">لغو ویرایش</a><?php endif; ?></div>
+        <form action="<?= e(app_url('/admin/users')) ?>" method="post" class="form-stack admin-form">
             <input type="hidden" name="_csrf" value="<?= e($csrfToken) ?>"><input type="hidden" name="id" value="<?= (int) ($form['id'] ?? 0) ?>">
             <label for="display_name">نام نمایشی</label><input id="display_name" name="display_name" required maxlength="120" value="<?= e($form['display_name'] ?? '') ?>">
             <label for="username">نام کاربری (انگلیسی)</label><input id="username" name="username" required maxlength="40" autocapitalize="none" dir="ltr" value="<?= e($form['username'] ?? '') ?>">
@@ -23,7 +23,7 @@ $selected = array_map('intval', $assignedIds ?? []);
         <div class="panel-heading"><div><span class="eyebrow">دعوت‌شدگان</span><h2>حساب‌های کاربری</h2></div><span class="count-badge"><?= count($users) ?></span></div>
         <?php if ($users): ?><div class="admin-list">
             <?php foreach ($users as $person): ?><article class="admin-list-item"><div class="admin-list-main"><span class="status-dot <?= $person['is_active'] ? 'is-active' : 'is-inactive' ?>"></span><h3><a href="/admin/users?id=<?= (int) $person['id'] ?>"><?= e($person['display_name']) ?></a></h3><p>@<?= e($person['username']) ?> · <?= $person['is_active'] ? 'فعال' : 'غیرفعال' ?></p></div>
-                <?php if ($person['is_active']): ?><form action="/admin/users" method="post"><input type="hidden" name="_csrf" value="<?= e($csrfToken) ?>"><input type="hidden" name="id" value="<?= (int) $person['id'] ?>"><button class="tiny-danger" type="submit" name="action" value="deactivate">غیرفعال‌سازی</button></form><?php endif; ?>
+                <?php if ($person['is_active']): ?><form action="<?= e(app_url('/admin/users')) ?>" method="post"><input type="hidden" name="_csrf" value="<?= e($csrfToken) ?>"><input type="hidden" name="id" value="<?= (int) $person['id'] ?>"><button class="tiny-danger" type="submit" name="action" value="deactivate">غیرفعال‌سازی</button></form><?php endif; ?>
             </article><?php endforeach; ?>
         </div><?php else: ?><div class="admin-empty"><span><?= icon('user') ?></span><p>هنوز حساب دعوت‌شده‌ای ساخته نشده است.</p></div><?php endif; ?>
     </section>

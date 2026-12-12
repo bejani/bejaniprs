@@ -4,8 +4,8 @@
         <h1><?= e($site['headline']) ?></h1>
         <p class="hero-intro"><?= e($site['intro']) ?></p>
         <div class="hero-actions">
-            <a class="button button-primary" href="/apps">دیدن قفسهٔ اپ‌ها <?= icon('arrow') ?></a>
-            <a class="button button-quiet" href="/about">کمی دربارهٔ من</a>
+            <a class="button button-primary" href="<?= e(app_url('/apps')) ?>">دیدن قفسهٔ اپ‌ها <?= icon('arrow') ?></a>
+            <a class="button button-quiet" href="<?= e(app_url('/about')) ?>">کمی دربارهٔ من</a>
         </div>
         <div class="hero-note"><span class="note-mark">✳</span><span>عمومی برای همه؛ خصوصی فقط برای دعوت‌شده‌ها.</span></div>
     </div>
@@ -21,12 +21,12 @@
 <section class="intro-strip page-shell">
     <div><span class="section-index">01 / نگاه کوتاه</span><h2>یک قفسه،<br><span>چند جور دسترسی.</span></h2></div>
     <p>اینجا جای اپ‌ها و محتواهایی است که برای کار واقعی ساخته شده‌اند. چیزهای عمومی را آزادانه ببینید؛ برای بخش خصوصی، صاحب هر محتوا دسترسی شما را جداگانه مشخص می‌کند.</p>
-    <a class="text-link" href="/about">بیشتر دربارهٔ این فضا <?= icon('arrow') ?></a>
+    <a class="text-link" href="<?= e(app_url('/about')) ?>">بیشتر دربارهٔ این فضا <?= icon('arrow') ?></a>
 </section>
 <section class="catalog-section page-shell">
     <div class="section-heading">
         <div><span class="section-index">02 / از قفسه</span><h2>چیزهای منتشرشده</h2></div>
-        <a class="text-link" href="/apps">همهٔ اپ‌ها و محتوا <?= icon('arrow') ?></a>
+        <a class="text-link" href="<?= e(app_url('/apps')) ?>">همهٔ اپ‌ها و محتوا <?= icon('arrow') ?></a>
     </div>
     <?php if ($items): ?>
         <div class="item-grid">
@@ -36,12 +36,12 @@
         <div class="empty-state empty-public">
             <span class="empty-icon"><?= icon('spark') ?></span>
             <div><span class="eyebrow">فضا برای چیزهای تازه</span><h3>قفسه آماده است؛ اولین آیتم هنوز منتشر نشده.</h3><p>وقتی اپ یا محتوایی عمومی شود، از همین‌جا در دسترس همه قرار می‌گیرد.</p></div>
-            <a class="button button-outline" href="/about">آشنایی با صاحب سایت</a>
+            <a class="button button-outline" href="<?= e(app_url('/about')) ?>">آشنایی با صاحب سایت</a>
         </div>
     <?php endif; ?>
 </section>
 <section class="invite-band page-shell">
     <div class="invite-lock"><?= icon('lock') ?></div>
     <div><span class="section-index">فضای دعوتی</span><h2>چیزی برای شما کنار گذاشته شده؟</h2><p>با حسابی که مدیر سایت ساخته وارد شوید؛ فقط مواردی را می‌بینید که دسترسی‌شان برای شما فعال شده.</p></div>
-    <a class="button button-light" href="/login">ورود به بخش خصوصی <?= icon('arrow') ?></a>
+    <a class="button button-light" href="<?= e(app_url('/login')) ?>">ورود به بخش خصوصی <?= icon('arrow') ?></a>
 </section>

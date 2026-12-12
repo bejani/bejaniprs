@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+define('APP_BASE_PATH', '/bejaniprs');
 require dirname(__DIR__) . '/app/bootstrap.php';
 
 use App\Security\AccessPolicy;
@@ -34,6 +35,9 @@ $expect(AccessPolicy::canView($draftPublic, $admin, false), 'admin can preview a
 $expect(!AccessPolicy::canView($publishedPrivate, $inactiveAdmin, true), 'inactive admin has no access');
 $expect(AccessPolicy::canManage($admin), 'active admin can manage');
 $expect(!AccessPolicy::canManage($member), 'member cannot manage');
+$expect(app_url('/') === '/bejaniprs/', 'home link retains a Laragon subdirectory base path');
+$expect(app_url('/apps') === '/bejaniprs/apps', 'page links retain a Laragon subdirectory base path');
+$expect(app_url('/assets/site.css') === '/bejaniprs/assets/site.css', 'asset links retain a Laragon subdirectory base path');
 $expect(Slug::make('daily-notes for 2026') === 'daily-notes-for-2026', 'slug normalization');
 $expect((bool) preg_match('/\Aitem-[a-f0-9]{8}\z/', Slug::make('یادداشت فارسی'),), 'non-Latin slug gets a safe unique fallback');
 

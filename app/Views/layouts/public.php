@@ -9,24 +9,24 @@ $documentTitle = isset($pageTitle) ? $pageTitle . ' | ' . $site['site_title'] : 
     <meta name="theme-color" content="#f7f5f0">
     <meta name="description" content="<?= e($site['intro']) ?>">
     <title><?= e($documentTitle) ?></title>
-    <link rel="stylesheet" href="/assets/site.css">
+    <link rel="stylesheet" href="<?= e(app_url('/assets/site.css')) ?>">
 </head>
 <body class="public-site">
 <a class="skip-link" href="#main-content">رفتن به محتوا</a>
 <header class="site-header">
     <div class="header-inner">
-        <a class="brand" href="/" aria-label="صفحهٔ اصلی <?= e($site['owner_name']) ?>">
+        <a class="brand" href="<?= e(app_url('/')) ?>" aria-label="صفحهٔ اصلی <?= e($site['owner_name']) ?>">
             <span class="brand-mark">b<span>.</span></span>
             <span class="brand-copy"><strong><?= e($site['owner_name']) ?></strong><small>فضای دیجیتال شخصی</small></span>
         </a>
-        <nav class="main-nav" aria-label="ناوبری اصلی"><a href="/apps">اپ‌ها و محتوا</a><a href="/about">دربارهٔ من</a></nav>
+        <nav class="main-nav" aria-label="ناوبری اصلی"><a href="<?= e(app_url('/apps')) ?>">اپ‌ها و محتوا</a><a href="<?= e(app_url('/about')) ?>">دربارهٔ من</a></nav>
         <div class="header-actions">
             <?php if ($user): ?>
-                <?php if (($user['role'] ?? '') === 'admin'): ?><a class="admin-shortcut" href="/admin">مدیریت</a><?php endif; ?>
+                <?php if (($user['role'] ?? '') === 'admin'): ?><a class="admin-shortcut" href="<?= e(app_url('/admin')) ?>">مدیریت</a><?php endif; ?>
                 <span class="user-chip"><?= icon('user', 'icon') ?><span><?= e($user['display_name']) ?></span></span>
-                <form action="/logout" method="post" class="inline-form"><input type="hidden" name="_csrf" value="<?= e($csrfToken) ?>"><button class="icon-button" type="submit" aria-label="خروج"><?= icon('logout') ?></button></form>
+                <form action="<?= e(app_url('/logout')) ?>" method="post" class="inline-form"><input type="hidden" name="_csrf" value="<?= e($csrfToken) ?>"><button class="icon-button" type="submit" aria-label="خروج"><?= icon('logout') ?></button></form>
             <?php else: ?>
-                <a class="login-link" href="/login"><?= icon('lock') ?><span>ورود خصوصی</span></a>
+                <a class="login-link" href="<?= e(app_url('/login')) ?>"><?= icon('lock') ?><span>ورود خصوصی</span></a>
             <?php endif; ?>
         </div>
     </div>
@@ -40,7 +40,7 @@ $documentTitle = isset($pageTitle) ? $pageTitle . ' | ' . $site['site_title'] : 
 </main>
 <footer class="site-footer">
     <div class="footer-inner">
-        <a class="brand brand-footer" href="/"><span class="brand-mark">b<span>.</span></span><span class="brand-copy"><strong><?= e($site['owner_name']) ?></strong><small>ساخته‌شده برای استفادهٔ واقعی</small></span></a>
+        <a class="brand brand-footer" href="<?= e(app_url('/')) ?>"><span class="brand-mark">b<span>.</span></span><span class="brand-copy"><strong><?= e($site['owner_name']) ?></strong><small>ساخته‌شده برای استفادهٔ واقعی</small></span></a>
         <p>ابزارها و ایده‌هایی که اینجا جای خودشان را پیدا می‌کنند.</p>
         <div class="footer-links">
             <?php if (!empty($site['github'])): ?><a href="<?= e($site['github']) ?>" target="_blank" rel="noopener noreferrer">GitHub</a><?php endif; ?>

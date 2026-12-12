@@ -11,7 +11,8 @@ function e(mixed $value): string
 
 function app_url(string $path = '/'): string
 {
-    return '/' . ltrim($path, '/');
+    $basePath = defined('APP_BASE_PATH') ? (string) APP_BASE_PATH : '';
+    return $basePath . '/' . ltrim($path, '/');
 }
 
 function is_post(): bool

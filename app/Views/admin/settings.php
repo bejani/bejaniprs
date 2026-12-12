@@ -1,7 +1,7 @@
 <?php $pageTitle = 'معرفی سایت'; ?>
 <section class="admin-page-heading"><div><span class="section-index">هویت شخصی</span><h1>مشخصات سایت</h1><p>این متن‌ها در صفحهٔ اصلی و معرفی نمایش داده می‌شوند. راه ارتباطی را فقط در صورت تمایل پر کنید.</p></div></section>
 <section class="admin-panel settings-panel">
-    <form action="/admin/settings" method="post" class="form-stack settings-form">
+    <form action="<?= e(app_url('/admin/settings')) ?>" method="post" class="form-stack settings-form">
         <input type="hidden" name="_csrf" value="<?= e($csrfToken) ?>">
         <div class="form-row"><div><label for="owner_name">نام نمایشی</label><input id="owner_name" name="owner_name" required maxlength="120" value="<?= e($settings['owner_name'] ?? '') ?>"></div><div><label for="site_title">عنوان سایت</label><input id="site_title" name="site_title" required maxlength="180" value="<?= e($settings['site_title'] ?? '') ?>"></div></div>
         <label for="eyebrow">برچسب کوتاه</label><input id="eyebrow" name="eyebrow" maxlength="120" value="<?= e($settings['eyebrow'] ?? '') ?>">
