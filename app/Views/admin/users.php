@@ -22,7 +22,7 @@ $selected = array_map('intval', $assignedIds ?? []);
     <section class="admin-panel list-panel">
         <div class="panel-heading"><div><span class="eyebrow">دعوت‌شدگان</span><h2>حساب‌های کاربری</h2></div><span class="count-badge"><?= count($users) ?></span></div>
         <?php if ($users): ?><div class="admin-list">
-            <?php foreach ($users as $person): ?><article class="admin-list-item"><div class="admin-list-main"><span class="status-dot <?= $person['is_active'] ? 'is-active' : 'is-inactive' ?>"></span><h3><a href="/admin/users?id=<?= (int) $person['id'] ?>"><?= e($person['display_name']) ?></a></h3><p>@<?= e($person['username']) ?> · <?= $person['is_active'] ? 'فعال' : 'غیرفعال' ?></p></div>
+            <?php foreach ($users as $person): ?><article class="admin-list-item"><div class="admin-list-main"><span class="status-dot <?= $person['is_active'] ? 'is-active' : 'is-inactive' ?>"></span><h3><a href="<?= e(app_url('/admin/users')) ?>?id=<?= (int) $person['id'] ?>"><?= e($person['display_name']) ?></a></h3><p>@<?= e($person['username']) ?> · <?= $person['is_active'] ? 'فعال' : 'غیرفعال' ?></p></div>
                 <?php if ($person['is_active']): ?><form action="<?= e(app_url('/admin/users')) ?>" method="post"><input type="hidden" name="_csrf" value="<?= e($csrfToken) ?>"><input type="hidden" name="id" value="<?= (int) $person['id'] ?>"><button class="tiny-danger" type="submit" name="action" value="deactivate">غیرفعال‌سازی</button></form><?php endif; ?>
             </article><?php endforeach; ?>
         </div><?php else: ?><div class="admin-empty"><span><?= icon('user') ?></span><p>هنوز حساب دعوت‌شده‌ای ساخته نشده است.</p></div><?php endif; ?>
