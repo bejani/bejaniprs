@@ -7,6 +7,7 @@ namespace App\Controllers;
 use App\Database;
 use App\Repositories\ActivityRepository;
 use App\Repositories\ItemRepository;
+use App\Support\ContentCatalog;
 use Throwable;
 
 final class SiteController extends BaseController
@@ -24,8 +25,22 @@ final class SiteController extends BaseController
 
     public function apps(): void
     {
-        $items = (new ItemRepository(Database::connection()))->visibleTo($this->user);
-        $this->page('pages/apps', ['items' => $items]);
+        $visibleItems = (new ItemRepository(Database::connection()))->visibleTo($this->user);
+        $categories = ContentCatalog::categoriesForContent($visibleItems);
+        $requestedKind = is_string($_GET['kind'] ?? null) ? (string) $_GET['kind'] : 'all';
+        $kindFilter = in_array($requestedKind, ['all', 'app', 'content'], true) ? $requestedKind : 'all';
+        $requestedCategory = is_string($_GET['category'] ?? null) ? trim((string) $_GET['category']) : '';
+        $categoryFilter = in_array($requestedCategory, $categories, true) ? $requestedCategory : '';
+        if ($categoryFilter !== '') {
+            $kindFilter = 'content';
+        }
+        $items = ContentCatalog::filter($visibleItems, $kindFilter, $categoryFilter);
+        $this->page('pages/apps', [
+            'items' => $items,
+            'categories' => $categories,
+            'kindFilter' => $kindFilter,
+            'categoryFilter' => $categoryFilter,
+        ]);
     }
 
     public function item(string $slug): void

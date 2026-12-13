@@ -1,7 +1,9 @@
 <?php
 $accent = in_array($item['accent'] ?? '', ['violet', 'coral', 'lime', 'blue'], true) ? $item['accent'] : 'violet';
 $isPrivate = ($item['visibility'] ?? '') === 'private';
-$kindLabel = ($item['kind'] ?? '') === 'content' ? 'محتوا' : 'اپلیکیشن';
+$kindLabel = ($item['kind'] ?? '') === 'content'
+    ? (!empty($item['youtube_video_id']) ? 'ویدئو' : 'محتوا')
+    : 'اپلیکیشن';
 ?>
 <article class="item-card accent-<?= e($accent) ?>">
     <div class="item-card-top">

@@ -7,8 +7,10 @@ require dirname(__DIR__) . '/app/bootstrap.php';
 
 use App\Security\AccessPolicy;
 use App\Support\Backup;
+use App\Support\ContentCatalog;
 use App\Support\Slug;
 use App\Support\Storage;
+use App\Support\YouTubeVideo;
 
 $checks = 0;
 $expect = static function (bool $condition, string $name) use (&$checks): void {
@@ -82,6 +84,42 @@ $expect(Storage::mimeMatchesExtension('apk', 'application/zip'), 'APK accepts th
 $expect(Storage::mimeMatchesExtension('ipa', 'application/x-itunes-ipa'), 'IPA accepts its platform-specific MIME type');
 $expect(Storage::mimeMatchesExtension('zip', 'application/x-zip-compressed'), 'ZIP accepts the common Windows compressed MIME type');
 $expect(!Storage::mimeMatchesExtension('png', 'application/zip'), 'ZIP content is not accepted for a PNG extension');
+$videoId = 'dQw4w9WgXcQ';
+$expect(YouTubeVideo::videoIdFromUrl('https://www.youtube.com/watch?v=' . $videoId) === $videoId, 'YouTube watch URLs yield a validated video ID');
+$expect(YouTubeVideo::videoIdFromUrl('https://youtu.be/' . $videoId . '?si=share') === $videoId, 'YouTube short links with share parameters are accepted');
+$expect(YouTubeVideo::videoIdFromUrl('https://www.youtube.com/shorts/' . $videoId) === $videoId, 'YouTube Shorts URLs are accepted');
+$expect(YouTubeVideo::videoIdFromUrl('https://youtube.com.evil.example/watch?v=' . $videoId) === null, 'lookalike video hosts are rejected');
+$expect(YouTubeVideo::videoIdFromUrl('javascript:alert(1)') === null, 'non-HTTPS and script URLs are rejected');
+$expect(YouTubeVideo::embedUrl($videoId) === 'https://www.youtube-nocookie.com/embed/' . $videoId, 'validated YouTube IDs produce privacy-enhanced embed URLs');
+$expect(YouTubeVideo::embedUrl('invalid') === null, 'invalid stored video IDs do not create embed URLs');
+$catalogItems = [
+    ['kind' => 'content', 'category' => 'آموزش', 'slug' => 'lesson'],
+    ['kind' => 'content', 'category' => 'معرفی', 'slug' => 'intro'],
+    ['kind' => 'app', 'category' => 'آموزش', 'slug' => 'tool'],
+    ['kind' => 'content', 'category' => '', 'slug' => 'uncategorized'],
+];
+$expect(ContentCatalog::categoriesForContent($catalogItems) === ['آموزش', 'معرفی'], 'content filter options contain unique non-empty categories only');
+$expect(array_column(ContentCatalog::filter($catalogItems, 'content', 'آموزش'), 'slug') === ['lesson'], 'category filtering returns only matching content');
+$youtubeMigration = (string) file_get_contents(APP_ROOT . '/database/migrations/003_youtube_video_content.sql');
+$expect(str_contains($youtubeMigration, 'ADD COLUMN youtube_video_id VARCHAR(11) NULL'), 'versioned migration adds an optional YouTube video ID');
+$adminItemsView = (string) file_get_contents(APP_ROOT . '/app/Views/admin/items.php');
+$detailView = (string) file_get_contents(APP_ROOT . '/app/Views/pages/item.php');
+$appsView = (string) file_get_contents(APP_ROOT . '/app/Views/pages/apps.php');
+$videoItem = [
+    'title' => 'نمونه ویدئو', 'kind' => 'content', 'youtube_video_id' => $videoId,
+    'accent' => 'violet', 'visibility' => 'public', 'status' => 'published',
+    'category' => 'آموزش', 'summary' => 'توضیح کوتاه', 'updated_at' => null,
+    'created_at' => null, 'body' => 'شرح محتوا', 'slug' => 'sample-video',
+    'file_key' => null, 'original_name' => null, 'file_size' => null,
+];
+$item = $videoItem;
+ob_start();
+require APP_ROOT . '/app/Views/pages/item.php';
+$renderedVideoPage = (string) ob_get_clean();
+$expect(str_contains($adminItemsView, 'name="youtube_url"') && str_contains($detailView, 'YouTubeVideo::embedUrl')
+    && str_contains($renderedVideoPage, 'https://www.youtube-nocookie.com/embed/' . $videoId)
+    && str_contains($renderedVideoPage, '<iframe'), 'admin accepts YouTube links and content details render a generated player');
+$expect(str_contains($appsView, 'name="category"') && str_contains($appsView, 'catalog-kind-filters'), 'content catalogue exposes kind and category filters');
 $supabaseKey = 'supabase:items/' . str_repeat('a', 48) . '.apk';
 $expect(Storage::isSupabaseKey($supabaseKey), 'Supabase object keys use the provider prefix and a safe random filename');
 $expect(strlen($supabaseKey) <= 80, 'Supabase object keys fit the existing file_key database column');

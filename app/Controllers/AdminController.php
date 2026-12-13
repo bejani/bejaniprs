@@ -13,6 +13,7 @@ use App\Security\Csrf;
 use App\Support\Backup;
 use App\Support\Slug;
 use App\Support\Storage;
+use App\Support\YouTubeVideo;
 use PDO;
 use RuntimeException;
 use Throwable;
@@ -96,7 +97,8 @@ final class AdminController extends BaseController
             return;
         }
         $items = $this->pdo->query('SELECT i.*, (SELECT COUNT(*) FROM user_item_access a WHERE a.item_id = i.id) AS grant_count FROM items i ORDER BY i.updated_at DESC')->fetchAll();
-        $this->page('admin/items', ['items' => $items, 'editing' => $editing], 'admin');
+        $categories = $this->pdo->query("SELECT DISTINCT category FROM items WHERE kind = 'content' AND category <> '' ORDER BY category")->fetchAll(PDO::FETCH_COLUMN);
+        $this->page('admin/items', ['items' => $items, 'editing' => $editing, 'categories' => $categories], 'admin');
     }
 
     public function activity(string $method): void
@@ -166,6 +168,15 @@ final class AdminController extends BaseController
             flash('error', 'دسته‌بندی بیش از حد طولانی است.');
             redirect_to($id ? '/admin/items?id=' . $id : '/admin/items');
         }
+        $youtubeUrl = trim((string) ($_POST['youtube_url'] ?? ''));
+        $youtubeVideoId = null;
+        if ($youtubeUrl !== '') {
+            $youtubeVideoId = YouTubeVideo::videoIdFromUrl($youtubeUrl);
+            if ($kind !== 'content' || $youtubeVideoId === null) {
+                flash('error', 'برای ویدئو، نوع آیتم را «محتوا» انتخاب و یک لینک معتبر از YouTube وارد کنید.');
+                redirect_to($id ? '/admin/items?id=' . $id : '/admin/items');
+            }
+        }
 
         $storage = new Storage();
         $newFile = null;
@@ -189,18 +200,18 @@ final class AdminController extends BaseController
 
         try {
             if ($id > 0) {
-                $statement = $this->pdo->prepare('UPDATE items SET kind=:kind,title=:title,slug=:slug,summary=:summary,body=:body,category=:category,accent=:accent,visibility=:visibility,status=:status,featured=:featured,file_key=:file_key,original_name=:original_name,mime_type=:mime_type,file_size=:file_size WHERE id=:id');
+                $statement = $this->pdo->prepare('UPDATE items SET kind=:kind,title=:title,slug=:slug,summary=:summary,body=:body,category=:category,youtube_video_id=:youtube_video_id,accent=:accent,visibility=:visibility,status=:status,featured=:featured,file_key=:file_key,original_name=:original_name,mime_type=:mime_type,file_size=:file_size WHERE id=:id');
                 $statement->execute([
                     'kind' => $kind, 'title' => $title, 'slug' => $slug, 'summary' => $summary, 'body' => $body,
-                    'category' => $category, 'accent' => $accent, 'visibility' => $visibility, 'status' => $status,
+                    'category' => $category, 'youtube_video_id' => $youtubeVideoId, 'accent' => $accent, 'visibility' => $visibility, 'status' => $status,
                     'featured' => isset($_POST['featured']) ? 1 : 0, 'file_key' => $fileKey,
                     'original_name' => $originalName, 'mime_type' => $mime, 'file_size' => $fileSize, 'id' => $id,
                 ]);
             } else {
-                $statement = $this->pdo->prepare('INSERT INTO items (kind,title,slug,summary,body,category,accent,visibility,status,featured,file_key,original_name,mime_type,file_size) VALUES (:kind,:title,:slug,:summary,:body,:category,:accent,:visibility,:status,:featured,:file_key,:original_name,:mime_type,:file_size)');
+                $statement = $this->pdo->prepare('INSERT INTO items (kind,title,slug,summary,body,category,youtube_video_id,accent,visibility,status,featured,file_key,original_name,mime_type,file_size) VALUES (:kind,:title,:slug,:summary,:body,:category,:youtube_video_id,:accent,:visibility,:status,:featured,:file_key,:original_name,:mime_type,:file_size)');
                 $statement->execute([
                     'kind' => $kind, 'title' => $title, 'slug' => $slug, 'summary' => $summary, 'body' => $body,
-                    'category' => $category, 'accent' => $accent, 'visibility' => $visibility, 'status' => $status,
+                    'category' => $category, 'youtube_video_id' => $youtubeVideoId, 'accent' => $accent, 'visibility' => $visibility, 'status' => $status,
                     'featured' => isset($_POST['featured']) ? 1 : 0, 'file_key' => $fileKey,
                     'original_name' => $originalName, 'mime_type' => $mime, 'file_size' => $fileSize,
                 ]);
