@@ -80,6 +80,10 @@ final class Application
                     $admin->users($method);
                     return;
                 }
+                if ($path === '/admin/activity') {
+                    $admin->activity($method);
+                    return;
+                }
                 if ($path === '/admin/settings') {
                     $admin->settings($method);
                     return;

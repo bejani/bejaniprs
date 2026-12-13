@@ -6,7 +6,7 @@
 <a class="skip-link" href="#admin-main">رفتن به محتوا</a>
 <header class="admin-header">
     <a class="brand" href="<?= e(app_url('/admin')) ?>"><span class="brand-mark">b<span>.</span></span><span class="brand-copy"><strong>پنل مدیریت</strong><small><?= e($site['owner_name']) ?></small></span></a>
-    <nav class="admin-top-nav" aria-label="ناوبری مدیریت"><a href="<?= e(app_url('/admin')) ?>">نمای کلی</a><a href="<?= e(app_url('/admin/items')) ?>">اپ‌ها و محتوا</a><a href="<?= e(app_url('/admin/users')) ?>">کاربران</a><a href="<?= e(app_url('/admin/settings')) ?>">معرفی سایت</a></nav>
+    <nav class="admin-top-nav" aria-label="ناوبری مدیریت"><a href="<?= e(app_url('/admin')) ?>">نمای کلی</a><a href="<?= e(app_url('/admin/items')) ?>">اپ‌ها و محتوا</a><a href="<?= e(app_url('/admin/users')) ?>">کاربران</a><a href="<?= e(app_url('/admin/activity')) ?>">گزارش بازدیدها</a><a href="<?= e(app_url('/admin/settings')) ?>">معرفی سایت</a></nav>
     <div class="admin-head-actions"><a class="text-link" href="<?= e(app_url('/')) ?>">نمایش سایت <?= icon('arrow') ?></a><form action="<?= e(app_url('/logout')) ?>" method="post"><input type="hidden" name="_csrf" value="<?= e($csrfToken) ?>"><button type="submit" class="admin-logout">خروج</button></form></div>
 </header>
 <main id="admin-main" class="admin-main">

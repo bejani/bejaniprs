@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Database;
+use App\Repositories\ActivityRepository;
 use App\Repositories\ItemRepository;
 use App\Repositories\SettingsRepository;
 use App\Repositories\UserRepository;
@@ -55,6 +56,28 @@ final class AdminController extends BaseController
         }
         $items = $this->pdo->query('SELECT i.*, (SELECT COUNT(*) FROM user_item_access a WHERE a.item_id = i.id) AS grant_count FROM items i ORDER BY i.updated_at DESC')->fetchAll();
         $this->page('admin/items', ['items' => $items, 'editing' => $editing], 'admin');
+    }
+
+    public function activity(string $method): void
+    {
+        if ($method !== 'GET') {
+            $this->methodNotAllowed();
+            return;
+        }
+
+        $eventType = in_array($_GET['type'] ?? '', ['view', 'download'], true) ? (string) $_GET['type'] : '';
+        $itemId = filter_var($_GET['item'] ?? null, FILTER_VALIDATE_INT);
+        $itemId = $itemId !== false && $itemId !== null && $itemId > 0 ? (int) $itemId : 0;
+        $requestedPage = filter_var($_GET['page'] ?? null, FILTER_VALIDATE_INT);
+        $page = $requestedPage !== false && $requestedPage !== null && $requestedPage > 0 ? (int) $requestedPage : 1;
+        $items = $this->pdo->query('SELECT id, title FROM items ORDER BY title')->fetchAll();
+        $activity = (new ActivityRepository($this->pdo))->latest($eventType, $itemId, $page);
+
+        $this->page('admin/activity', array_merge($activity, [
+            'items' => $items,
+            'eventType' => $eventType,
+            'itemId' => $itemId,
+        ]), 'admin');
     }
 
     private function saveItem(): void

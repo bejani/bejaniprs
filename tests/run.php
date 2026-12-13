@@ -49,6 +49,15 @@ $uploadScript = (string) file_get_contents(APP_ROOT . '/public/assets/upload-pro
 $expect(str_contains($itemView, 'data-upload-progress-form') && str_contains($itemView, 'data-upload-progress-bar'), 'admin item form includes an accessible upload progress bar');
 $expect(str_contains($adminLayout, "app_url('/assets/upload-progress.js')") && str_contains($uploadScript, "request.upload.addEventListener('progress'"), 'admin layout loads the upload progress handler');
 $expect(str_contains($uploadScript, "form.getAttribute('action')") && !str_contains($uploadScript, 'form.action'), 'upload handler avoids submit-button name collision with form.action');
+$activityRepository = (string) file_get_contents(APP_ROOT . '/app/Repositories/ActivityRepository.php');
+$activityMigration = (string) file_get_contents(APP_ROOT . '/database/migrations/002_item_activity.sql');
+$activityView = (string) file_get_contents(APP_ROOT . '/app/Views/admin/activity.php');
+$siteController = (string) file_get_contents(APP_ROOT . '/app/Controllers/SiteController.php');
+$downloadController = (string) file_get_contents(APP_ROOT . '/app/Controllers/DownloadController.php');
+$application = (string) file_get_contents(APP_ROOT . '/app/Application.php');
+$expect(str_contains($application, "'/admin/activity'") && str_contains($activityView, 'IP'), 'admin activity report route and visitor information are present');
+$expect(str_contains($activityMigration, 'CREATE TABLE IF NOT EXISTS item_activity') && str_contains($activityRepository, 'INSERT INTO item_activity'), 'activity events have a versioned database table and repository');
+$expect(str_contains($siteController, '->record($item, $this->user, \'view\')') && str_contains($downloadController, '->record($item, $this->user, \'download\')'), 'successful item views and authorized download requests are recorded');
 $expect(Slug::make('daily-notes for 2026') === 'daily-notes-for-2026', 'slug normalization');
 $expect((bool) preg_match('/\Aitem-[a-f0-9]{8}\z/', Slug::make('یادداشت فارسی'),), 'non-Latin slug gets a safe unique fallback');
 $expect(Storage::mimeMatchesExtension('apk', 'application/zip'), 'APK accepts the ZIP MIME reported by common Laragon Fileinfo builds');

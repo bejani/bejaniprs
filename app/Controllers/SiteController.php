@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Database;
+use App\Repositories\ActivityRepository;
 use App\Repositories\ItemRepository;
+use Throwable;
 
 final class SiteController extends BaseController
 {
@@ -32,6 +34,11 @@ final class SiteController extends BaseController
         if ($item === null) {
             $this->notFound();
             return;
+        }
+        try {
+            (new ActivityRepository(Database::connection()))->record($item, $this->user, 'view');
+        } catch (Throwable $exception) {
+            error_log('Item view activity log failed: ' . $exception::class);
         }
         $this->page('pages/item', ['item' => $item]);
     }

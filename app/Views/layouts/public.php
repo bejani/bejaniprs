@@ -41,7 +41,7 @@ $documentTitle = isset($pageTitle) ? $pageTitle . ' | ' . $site['site_title'] : 
 <footer class="site-footer">
     <div class="footer-inner">
         <a class="brand brand-footer" href="<?= e(app_url('/')) ?>"><span class="brand-mark">b<span>.</span></span><span class="brand-copy"><strong><?= e($site['owner_name']) ?></strong><small>ساخته‌شده برای استفادهٔ واقعی</small></span></a>
-        <p>ابزارها و ایده‌هایی که اینجا جای خودشان را پیدا می‌کنند.</p>
+        <p>ابزارها و ایده‌هایی که اینجا جای خودشان را پیدا می‌کنند.<small class="footer-privacy">برای گزارش داخلی، زمان بازدید از صفحهٔ اپ/محتوا و درخواست دریافت فایل همراه با IP و اطلاعات مرورگر ثبت می‌شود.</small></p>
         <div class="footer-links">
             <?php if (!empty($site['github'])): ?><a href="<?= e($site['github']) ?>" target="_blank" rel="noopener noreferrer">GitHub</a><?php endif; ?>
             <?php if (!empty($site['email'])): ?><a href="mailto:<?= e($site['email']) ?>">ارتباط</a><?php endif; ?>

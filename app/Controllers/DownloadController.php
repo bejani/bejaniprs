@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Database;
+use App\Repositories\ActivityRepository;
 use App\Repositories\ItemRepository;
 use App\Support\Storage;
 use Throwable;
@@ -45,6 +46,7 @@ final class DownloadController extends BaseController
                 $this->notFound();
                 return;
             }
+            $this->recordDownload($item);
             header('Cache-Control: no-store, private');
             header('Referrer-Policy: no-referrer');
             header('Location: ' . $url, true, 302);
@@ -56,6 +58,7 @@ final class DownloadController extends BaseController
             $this->notFound();
             return;
         }
+        $this->recordDownload($item);
         $name = str_replace(["\r", "\n", '"', '\\'], '', (string) ($item['original_name'] ?: 'download'));
         header('Content-Type: application/octet-stream');
         header('X-Content-Type-Options: nosniff');
@@ -64,5 +67,15 @@ final class DownloadController extends BaseController
         header('Content-Disposition: attachment; filename="download"; filename*=UTF-8\'\'' . rawurlencode($name));
         readfile($path);
         exit;
+    }
+
+    /** @param array<string, mixed> $item */
+    private function recordDownload(array $item): void
+    {
+        try {
+            (new ActivityRepository(Database::connection()))->record($item, $this->user, 'download');
+        } catch (Throwable $exception) {
+            error_log('Item download activity log failed: ' . $exception::class);
+        }
     }
 }

@@ -1,0 +1,21 @@
+CREATE TABLE IF NOT EXISTS item_activity (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    item_id BIGINT UNSIGNED NULL,
+    item_title_snapshot VARCHAR(140) NOT NULL,
+    item_slug_snapshot VARCHAR(110) NOT NULL,
+    event_type VARCHAR(16) NOT NULL,
+    user_id BIGINT UNSIGNED NULL,
+    account_username VARCHAR(40) NULL,
+    account_display_name VARCHAR(120) NULL,
+    account_role VARCHAR(16) NULL,
+    ip_address VARCHAR(45) NULL,
+    user_agent VARCHAR(512) NOT NULL DEFAULT '',
+    created_at DATETIME NOT NULL,
+    INDEX idx_item_activity_created (created_at, id),
+    INDEX idx_item_activity_event_created (event_type, created_at),
+    INDEX idx_item_activity_item_created (item_id, created_at),
+    INDEX idx_item_activity_user_created (user_id, created_at),
+    CONSTRAINT fk_item_activity_item FOREIGN KEY (item_id) REFERENCES items(id) ON DELETE SET NULL,
+    CONSTRAINT fk_item_activity_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,
+    CONSTRAINT chk_item_activity_event CHECK (event_type IN ('view', 'download'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
