@@ -67,7 +67,8 @@
             };
 
             const request = new XMLHttpRequest();
-            request.open('POST', form.action, true);
+            const formAction = form.getAttribute('action') || window.location.href;
+            request.open('POST', formAction, true);
             request.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
 
             request.upload.addEventListener('progress', (progressEvent) => {
@@ -97,7 +98,7 @@
                     panel.dataset.state = 'processing';
                     status.textContent = 'فایل دریافت شد؛ در حال ثبت نتیجه…';
                     details.textContent = 'در حال بازکردن صفحهٔ نتیجه.';
-                    const destination = request.responseURL || form.action;
+                    const destination = request.responseURL || formAction;
                     try {
                         const resolved = new URL(destination, window.location.href);
                         if (resolved.origin !== window.location.origin) {

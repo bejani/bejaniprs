@@ -48,6 +48,7 @@ $adminLayout = (string) file_get_contents(APP_ROOT . '/app/Views/layouts/admin.p
 $uploadScript = (string) file_get_contents(APP_ROOT . '/public/assets/upload-progress.js');
 $expect(str_contains($itemView, 'data-upload-progress-form') && str_contains($itemView, 'data-upload-progress-bar'), 'admin item form includes an accessible upload progress bar');
 $expect(str_contains($adminLayout, "app_url('/assets/upload-progress.js')") && str_contains($uploadScript, "request.upload.addEventListener('progress'"), 'admin layout loads the upload progress handler');
+$expect(str_contains($uploadScript, "form.getAttribute('action')") && !str_contains($uploadScript, 'form.action'), 'upload handler avoids submit-button name collision with form.action');
 $expect(Slug::make('daily-notes for 2026') === 'daily-notes-for-2026', 'slug normalization');
 $expect((bool) preg_match('/\Aitem-[a-f0-9]{8}\z/', Slug::make('یادداشت فارسی'),), 'non-Latin slug gets a safe unique fallback');
 $expect(Storage::mimeMatchesExtension('apk', 'application/zip'), 'APK accepts the ZIP MIME reported by common Laragon Fileinfo builds');
