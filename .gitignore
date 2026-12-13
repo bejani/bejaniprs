@@ -3,6 +3,7 @@
 !.env.example
 storage/uploads/**
 !storage/uploads/.gitkeep
+storage/backups/
 storage/tmp/**
 .DS_Store
 Thumbs.db

@@ -6,6 +6,7 @@ define('APP_BASE_PATH', '/bejaniprs');
 require dirname(__DIR__) . '/app/bootstrap.php';
 
 use App\Security\AccessPolicy;
+use App\Support\Backup;
 use App\Support\Slug;
 use App\Support\Storage;
 
@@ -68,5 +69,171 @@ $supabaseKey = 'supabase:items/' . str_repeat('a', 48) . '.apk';
 $expect(Storage::isSupabaseKey($supabaseKey), 'Supabase object keys use the provider prefix and a safe random filename');
 $expect(strlen($supabaseKey) <= 80, 'Supabase object keys fit the existing file_key database column');
 $expect(!Storage::isSupabaseKey('supabase:items/../../private.apk'), 'Supabase object keys reject traversal paths');
+$localKey = str_repeat('b', 48) . '.zip';
+$expect(Storage::isLocalKey($localKey), 'local upload keys use a random filename and restricted extension');
+$expect(Backup::archivePathForKey('local', $localKey) === 'files/local/' . $localKey, 'local file backup paths stay under the local files prefix');
+$expect(Backup::archivePathForKey('supabase', $supabaseKey) === 'files/supabase/items/' . str_repeat('a', 48) . '.apk', 'Supabase backup paths preserve the storage object key');
+$expect(!Storage::isSafeSupabaseObjectPath('items/../private.apk'), 'Supabase backup API rejects path traversal');
+
+if (class_exists(\PharData::class) && extension_loaded('zlib')) {
+    $temporaryDirectory = sys_get_temp_dir() . '/bejaniprs-backup-test-' . bin2hex(random_bytes(6));
+    mkdir($temporaryDirectory, 0700, true);
+    $createArchive = static function (string $archivePath, array $manifest, string $sql, string $fileBytes): void {
+        $tar = new \PharData($archivePath);
+        $tar->addFromString('database.sql', $sql);
+        $key = (string) $manifest['files'][0]['key'];
+        $member = Backup::archivePathForKey('supabase', $key);
+        $tar->addFromString($member, $fileBytes);
+        $tar->addFromString('manifest.json', json_encode($manifest, JSON_THROW_ON_ERROR));
+        unset($tar);
+    };
+    $testSql = "SELECT 1;\n";
+    $testBytes = "archive test file\n";
+    $testManifest = [
+        'format' => 'bejaniprs-backup',
+        'version' => 1,
+        'created_at' => '2026-12-13T00:00:00+03:30',
+        'storage_driver' => 'supabase',
+        'bucket' => 'bejani-app-files',
+        'database' => [
+            'path' => 'database.sql',
+            'source' => 'provided-sql',
+            'size' => strlen($testSql),
+            'sha256' => hash('sha256', $testSql),
+        ],
+        'files' => [[
+            'key' => $supabaseKey,
+            'path' => Backup::archivePathForKey('supabase', $supabaseKey),
+            'size' => strlen($testBytes),
+            'sha256' => hash('sha256', $testBytes),
+            'mime_type' => 'application/vnd.android.package-archive',
+        ]],
+    ];
+    $validArchive = $temporaryDirectory . '/valid.tar';
+    $createArchive($validArchive, $testManifest, $testSql, $testBytes);
+    $inspected = Backup::inspect($validArchive);
+    $expect(($inspected['format'] ?? '') === 'bejaniprs-backup' && count($inspected['files'] ?? []) === 1, 'backup archives verify manifest and file checksums');
+
+    $badManifest = $testManifest;
+    $badManifest['files'][0]['path'] = 'files/supabase/../../outside.apk';
+    $badArchive = $temporaryDirectory . '/invalid.tar';
+    $createArchive($badArchive, $badManifest, $testSql, $testBytes);
+    $invalidArchiveRejected = false;
+    try {
+        Backup::inspect($badArchive);
+    } catch (RuntimeException) {
+        $invalidArchiveRejected = true;
+    }
+    $expect($invalidArchiveRejected, 'backup restore rejects archive paths that escape their files prefix');
+
+    $orderMethod = (new ReflectionClass(Backup::class))->getMethod('orderTablesByDependencies');
+    $creationOrder = $orderMethod->invoke(null, ['item_activity', 'items', 'users'], [
+        'item_activity' => 'CREATE TABLE `item_activity` (`item_id` int, `user_id` int, FOREIGN KEY (`item_id`) REFERENCES `items` (`id`), FOREIGN KEY (`user_id`) REFERENCES `users` (`id`))',
+        'items' => 'CREATE TABLE `items` (`id` int)',
+        'users' => 'CREATE TABLE `users` (`id` int)',
+    ]);
+    $itemsPosition = array_search('items', $creationOrder, true);
+    $usersPosition = array_search('users', $creationOrder, true);
+    $activityPosition = array_search('item_activity', $creationOrder, true);
+    $expect($itemsPosition !== false && $usersPosition !== false && $activityPosition !== false
+        && $itemsPosition < $activityPosition && $usersPosition < $activityPosition, 'database tables are created after their foreign-key dependencies');
+
+    $cycleRejected = false;
+    try {
+        $orderMethod->invoke(null, ['first', 'second'], [
+            'first' => 'CREATE TABLE `first` (`id` int, FOREIGN KEY (`id`) REFERENCES `second` (`id`))',
+            'second' => 'CREATE TABLE `second` (`id` int, FOREIGN KEY (`id`) REFERENCES `first` (`id`))',
+        ]);
+    } catch (ReflectionException|RuntimeException) {
+        $cycleRejected = true;
+    }
+    $expect($cycleRejected, 'cyclic foreign-key table dependencies are rejected');
+
+    $previousStorageDriver = getenv('FILE_STORAGE');
+    $previousStoragePath = getenv('APP_STORAGE_PATH');
+    $localSource = $temporaryDirectory . '/local-source';
+    $localKey = str_repeat('c', 48) . '.txt';
+    mkdir($localSource, 0700, true);
+    file_put_contents($localSource . '/' . $localKey, $testBytes);
+    putenv('FILE_STORAGE=local');
+    putenv('APP_STORAGE_PATH=' . $localSource);
+    $_ENV['FILE_STORAGE'] = 'local';
+    $_ENV['APP_STORAGE_PATH'] = $localSource;
+    $_SERVER['FILE_STORAGE'] = 'local';
+    $_SERVER['APP_STORAGE_PATH'] = $localSource;
+    $providedSqlPath = $temporaryDirectory . '/provided.sql';
+    file_put_contents($providedSqlPath, $testSql);
+    $gzipArchive = $temporaryDirectory . '/generated.tar.gz';
+    $created = Backup::create(null, new Storage(), $gzipArchive, $providedSqlPath);
+    $archivePreview = proc_open(
+        [PHP_BINARY, APP_ROOT . '/bin/restore.php', $gzipArchive],
+        [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+        $previewPipes,
+        APP_ROOT
+    );
+    if (is_resource($archivePreview)) {
+        fclose($previewPipes[0]);
+        $previewOutput = stream_get_contents($previewPipes[1]);
+        $previewError = stream_get_contents($previewPipes[2]);
+        fclose($previewPipes[1]);
+        fclose($previewPipes[2]);
+        $previewExit = proc_close($archivePreview);
+    } else {
+        $previewOutput = '';
+        $previewError = 'proc_open failed';
+        $previewExit = 1;
+    }
+    $expect(is_file($gzipArchive) && ($created['path'] ?? '') === $gzipArchive
+        && $previewExit === 0 && str_contains((string) $previewOutput, 'Backup archive is valid'), 'a separate PHP process validates the generated tar.gz archive');
+
+    $extractedSql = $temporaryDirectory . '/restored-database.sql';
+    $restoreProcess = proc_open(
+        [PHP_BINARY, APP_ROOT . '/bin/restore.php', $gzipArchive, '--apply', '--overwrite', '--database-output=' . $extractedSql],
+        [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+        $restorePipes,
+        APP_ROOT
+    );
+    if (is_resource($restoreProcess)) {
+        fwrite($restorePipes[0], "RESTORE\n");
+        fclose($restorePipes[0]);
+        $restoreOutput = stream_get_contents($restorePipes[1]);
+        $restoreError = stream_get_contents($restorePipes[2]);
+        fclose($restorePipes[1]);
+        fclose($restorePipes[2]);
+        $restoreExit = proc_close($restoreProcess);
+    } else {
+        $restoreOutput = '';
+        $restoreError = 'proc_open failed';
+        $restoreExit = 1;
+    }
+    $expect($restoreExit === 0 && is_file($extractedSql) && file_get_contents($extractedSql) === $testSql
+        && is_file($localSource . '/' . $localKey) && file_get_contents($localSource . '/' . $localKey) === $testBytes
+        && str_contains((string) $restoreOutput, 'Files restored: 1'), 'a separate PHP process restores local files and extracts SQL from tar.gz');
+    if ($previousStorageDriver === false) {
+        putenv('FILE_STORAGE');
+        unset($_ENV['FILE_STORAGE'], $_SERVER['FILE_STORAGE']);
+    } else {
+        putenv('FILE_STORAGE=' . $previousStorageDriver);
+        $_ENV['FILE_STORAGE'] = $previousStorageDriver;
+        $_SERVER['FILE_STORAGE'] = $previousStorageDriver;
+    }
+    if ($previousStoragePath === false) {
+        putenv('APP_STORAGE_PATH');
+        unset($_ENV['APP_STORAGE_PATH'], $_SERVER['APP_STORAGE_PATH']);
+    } else {
+        putenv('APP_STORAGE_PATH=' . $previousStoragePath);
+        $_ENV['APP_STORAGE_PATH'] = $previousStoragePath;
+        $_SERVER['APP_STORAGE_PATH'] = $previousStoragePath;
+    }
+
+    $cleanup = new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator($temporaryDirectory, FilesystemIterator::SKIP_DOTS),
+        RecursiveIteratorIterator::CHILD_FIRST
+    );
+    foreach ($cleanup as $entry) {
+        $entry->isDir() ? rmdir($entry->getPathname()) : unlink($entry->getPathname());
+    }
+    rmdir($temporaryDirectory);
+}
 
 echo "\n{$checks} checks passed.\n";

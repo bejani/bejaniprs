@@ -50,6 +50,26 @@ final class Storage
         return (bool) preg_match(self::SUPABASE_KEY_PATTERN, $key);
     }
 
+    public static function isLocalKey(string $key): bool
+    {
+        return (bool) preg_match(self::LOCAL_KEY_PATTERN, $key);
+    }
+
+    public static function isSafeSupabaseObjectPath(string $path): bool
+    {
+        return (bool) preg_match('/\Aitems\/[a-f0-9]{48}\.[a-z0-9]{1,8}\z/', $path);
+    }
+
+    public function driverName(): string
+    {
+        return $this->driver();
+    }
+
+    public function bucketName(): string
+    {
+        return $this->bucket();
+    }
+
     /** @param array<string, mixed> $file @return array{key:string,name:string,mime:string,size:int} */
     public function store(array $file): array
     {
@@ -121,6 +141,158 @@ final class Storage
         $this->ensureRoot();
         $path = $this->root . DIRECTORY_SEPARATOR . $key;
         return is_file($path) && !is_link($path) ? $path : null;
+    }
+
+    /** @return list<array{key:string,path:string,size:int,mime:string}> */
+    public function listLocalFilesForBackup(): array
+    {
+        if ($this->driver() !== 'local') {
+            throw new RuntimeException('فهرست فایل محلی فقط در حالت FILE_STORAGE=local در دسترس است.');
+        }
+        $this->ensureRoot();
+        $files = [];
+        foreach (scandir($this->root) ?: [] as $name) {
+            if (!self::isLocalKey($name)) {
+                continue;
+            }
+            $path = $this->root . DIRECTORY_SEPARATOR . $name;
+            if (!is_file($path) || is_link($path)) {
+                continue;
+            }
+            $files[] = [
+                'key' => $name,
+                'path' => $path,
+                'size' => (int) (filesize($path) ?: 0),
+                'mime' => (new \finfo(FILEINFO_MIME_TYPE))->file($path) ?: 'application/octet-stream',
+            ];
+        }
+        usort($files, static fn (array $left, array $right): int => strcmp($left['key'], $right['key']));
+        return $files;
+    }
+
+    /** @return list<array{key:string,path:string,size:int,mime:string}> */
+    public function listSupabaseFilesForBackup(): array
+    {
+        if ($this->driver() !== 'supabase') {
+            throw new RuntimeException('فهرست فایل Supabase فقط در حالت FILE_STORAGE=supabase در دسترس است.');
+        }
+
+        $folders = ['items'];
+        $visited = [];
+        $files = [];
+        while ($folders !== []) {
+            $folder = array_shift($folders);
+            if (isset($visited[$folder])) {
+                continue;
+            }
+            $visited[$folder] = true;
+            $offset = 0;
+            do {
+                $payload = json_encode([
+                    'prefix' => $folder,
+                    'limit' => 100,
+                    'offset' => $offset,
+                    'sortBy' => ['column' => 'name', 'order' => 'asc'],
+                ], JSON_THROW_ON_ERROR);
+                $response = $this->supabaseRequest(
+                    'POST',
+                    '/object/list/' . rawurlencode($this->bucket()),
+                    $payload,
+                    ['Content-Type: application/json']
+                );
+                $entries = json_decode($response, true);
+                if (!is_array($entries) || !array_is_list($entries)) {
+                    throw new RuntimeException('پاسخ فهرست فایل‌های Supabase معتبر نیست.');
+                }
+                foreach ($entries as $entry) {
+                    if (!is_array($entry)) {
+                        throw new RuntimeException('یکی از رکوردهای فهرست Supabase معتبر نیست.');
+                    }
+                    $name = (string) ($entry['name'] ?? '');
+                    if ($name === '' || $name === '.' || $name === '..' || str_contains($name, '/') || str_contains($name, '\\')) {
+                        throw new RuntimeException('نام یکی از فایل‌های Supabase امن نیست.');
+                    }
+                    $objectPath = $folder . '/' . $name;
+                    if (($entry['id'] ?? '__file__') === null) {
+                        if (preg_match('/\Aitems(?:\/[A-Za-z0-9._-]+)*\z/', $objectPath)) {
+                            $folders[] = $objectPath;
+                        } else {
+                            throw new RuntimeException('مسیر یکی از پوشه‌های Supabase معتبر نیست.');
+                        }
+                        continue;
+                    }
+                    if (!self::isSafeSupabaseObjectPath($objectPath)) {
+                        throw new RuntimeException('فایل خارج از الگوی ذخیره‌سازی برنامه در bucket پیدا شد: ' . $objectPath);
+                    }
+                    $metadata = is_array($entry['metadata'] ?? null) ? $entry['metadata'] : [];
+                    $files[] = [
+                        'key' => 'supabase:' . $objectPath,
+                        'path' => $objectPath,
+                        'size' => max(0, (int) ($metadata['size'] ?? 0)),
+                        'mime' => (string) ($metadata['mimetype'] ?? $metadata['contentType'] ?? 'application/octet-stream'),
+                    ];
+                }
+                $count = count($entries);
+                $offset += $count;
+            } while ($count === 100);
+        }
+
+        usort($files, static fn (array $left, array $right): int => strcmp($left['key'], $right['key']));
+        return $files;
+    }
+
+    public function downloadSupabaseObject(string $objectPath, string $destination): int
+    {
+        if ($this->driver() !== 'supabase' || !self::isSafeSupabaseObjectPath($objectPath)) {
+            throw new RuntimeException('مسیر فایل Supabase برای بکاپ معتبر نیست.');
+        }
+        $bytes = $this->supabaseRequest(
+            'GET',
+            '/object/' . rawurlencode($this->bucket()) . '/' . $this->encodeObjectPath($objectPath),
+            ''
+        );
+        $written = file_put_contents($destination, $bytes, LOCK_EX);
+        if ($written === false || $written !== strlen($bytes)) {
+            throw new RuntimeException('نوشتن فایل دریافتی از Supabase کامل نشد.');
+        }
+        return $written;
+    }
+
+    public function restoreLocalFile(string $key, string $sourcePath, bool $overwrite = false): void
+    {
+        if ($this->driver() !== 'local' || !self::isLocalKey($key) || !is_file($sourcePath)) {
+            throw new RuntimeException('فایل محلی برای بازیابی معتبر نیست.');
+        }
+        $this->ensureRoot();
+        $destination = $this->root . DIRECTORY_SEPARATOR . $key;
+        if (is_file($destination) && !$overwrite) {
+            throw new RuntimeException('فایل مقصد از قبل وجود دارد؛ برای جایگزینی، گزینهٔ overwrite لازم است.');
+        }
+        if (!copy($sourcePath, $destination)) {
+            throw new RuntimeException('بازیابی فایل محلی انجام نشد.');
+        }
+        @chmod($destination, 0640);
+    }
+
+    public function restoreSupabaseObject(string $objectPath, string $sourcePath, string $mime, bool $overwrite = false): void
+    {
+        if ($this->driver() !== 'supabase' || !self::isSafeSupabaseObjectPath($objectPath) || !is_file($sourcePath)) {
+            throw new RuntimeException('فایل Supabase برای بازیابی معتبر نیست.');
+        }
+        $bytes = file_get_contents($sourcePath);
+        if (!is_string($bytes)) {
+            throw new RuntimeException('خواندن فایل آرشیو برای بازیابی انجام نشد.');
+        }
+        $this->supabaseRequest(
+            'POST',
+            '/object/' . rawurlencode($this->bucket()) . '/' . $this->encodeObjectPath($objectPath),
+            $bytes,
+            [
+                'Content-Type: ' . (preg_match('/\A[a-z0-9.+-]+\/[a-z0-9.+-]+\z/i', $mime) ? $mime : 'application/octet-stream'),
+                'x-upsert: ' . ($overwrite ? 'true' : 'false'),
+                'cache-control: max-age=3600',
+            ]
+        );
     }
 
     public function createSignedDownloadUrl(string $key, string $downloadName): ?string

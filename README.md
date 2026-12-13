@@ -85,6 +85,10 @@ php -S 127.0.0.1:8080 -t public public/router.php
 
 در Docker توسعه، volume پایدار `uploads_data` فایل‌های محلی را حفظ می‌کند؛ اگر حالت local روی میزبانی با فایل‌سیستم موقت استفاده شود، مسیر را با `APP_STORAGE_PATH` تنظیم کنید و محدودیت‌های PHP (`upload_max_filesize`, `post_max_size`) را با `APP_MAX_UPLOAD_MB` هماهنگ سازید.
 
+## بکاپ و بازیابی
+
+برای بکاپ محلی، `php bin/backup.php` را اجرا کنید؛ آرشیو پیش‌فرض در `storage/backups/` ذخیره می‌شود و دیتابیس به‌همراه فایل‌های local یا فایل‌های برنامه در Supabase را شامل می‌شود. چون InfinityFree اتصال MySQL از بیرون هاست را نمی‌پذیرد، برای دیتابیس production ابتدا از phpMyAdmin خروجی SQL بگیرید و آن را با `php bin/backup.php --database-sql="path/to/export.sql"` همراه فایل‌های Supabase بسته‌بندی کنید. بازیابی ابتدا با `php bin/restore.php path/to/backup.tar.gz` فقط checksumها را بررسی می‌کند؛ برای اعمال فایل‌ها از `--apply` استفاده می‌شود و SQL عمداً خودکار وارد نمی‌شود، بلکه از phpMyAdmin یا ابزار MySQL وارد می‌شود. جزئیات، هشدارهای جایگزینی و مراحل InfinityFree در [راهنمای بکاپ و بازیابی](docs/backup-and-restore.md) است.
+
 ## ساختار و تست
 
 `app/` منطق برنامه و قالب‌ها، `database/migrations/` طرح MySQL نسخه‌دار، `bin/` فرمان‌های CLI، `public/` تنها مسیر قابل سرو، و `tests/` تست‌های سیاست دسترسی را دارد. اجرای تست‌ها و بررسی نحو PHP:
