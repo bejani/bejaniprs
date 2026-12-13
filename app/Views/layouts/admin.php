@@ -14,5 +14,6 @@
     <?php if ($problem): ?><div class="flash flash-error" role="alert"><?= e($problem) ?></div><?php endif; ?>
     <?= $pageContent ?>
 </main>
+<script src="<?= e(app_url('/assets/upload-progress.js')) ?>" defer></script>
 </body>
 </html>

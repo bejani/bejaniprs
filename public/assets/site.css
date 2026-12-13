@@ -268,6 +268,20 @@ button { color: inherit; }
 .admin-form input[type=file] { width: 100%; min-height: 42px; padding: 8px; border: 1px dashed #cfcbd7; border-radius: 10px; background: #faf9f6; font-size: 11px; }
 .admin-form input[type=file]::file-selector-button { padding: 6px 10px; border: 0; border-radius: 7px; color: white; background: #6758e8; font: inherit; cursor: pointer; }
 .field-note { color: #868494; font-size: 10px; line-height: 1.7; }
+.upload-progress { display: grid; gap: 8px; margin-top: 5px; padding: 13px 14px; border: 1px solid #e4defe; border-radius: 12px; color: #443d73; background: linear-gradient(135deg, #f8f6ff, #fffefa); }
+.upload-progress[hidden] { display: none; }
+.upload-progress[data-state="error"] { border-color: #f0c8c3; color: #88443e; background: #fff7f5; }
+.upload-progress-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 11px; }
+.upload-progress-heading strong { line-height: 1.8; }
+.upload-progress-heading span { flex: 0 0 auto; color: #5f52ce; font: 800 14px Arial,sans-serif; }
+.upload-progress-track { display: block; width: 100%; height: 11px; overflow: hidden; direction: ltr; border: 0; border-radius: 999px; color: #6758e8; background: #e9e5f3; accent-color: #6758e8; }
+.upload-progress-track::-webkit-progress-bar { border-radius: 999px; background: #e9e5f3; }
+.upload-progress-track::-webkit-progress-value { border-radius: 999px; background: linear-gradient(90deg, #8f75f3, #5b58df 58%, #e47c70); transition: width .18s ease; }
+.upload-progress-track::-moz-progress-bar { border-radius: 999px; background: linear-gradient(90deg, #8f75f3, #5b58df 58%, #e47c70); }
+.upload-progress[data-state="error"] .upload-progress-track { color: #c65e54; accent-color: #c65e54; }
+.upload-progress-details { margin: 0; color: #77738a; font-size: 10px; line-height: 1.7; overflow-wrap: anywhere; }
+.upload-progress[data-state="error"] .upload-progress-details { color: #8d5751; }
+.form-actions .button:disabled { opacity: .58; cursor: wait; }
 .current-file { margin: 0; color: var(--muted); font-size: 11px; }
 .current-file a { color: #5649c1; font-weight: 700; }
 .check-label { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; color: #555469; font-size: 11px; font-weight: 700; }
