@@ -219,6 +219,28 @@ final class Backup
         }
     }
 
+    public static function createDatabaseSqlDump(PDO $pdo): string
+    {
+        $temporaryDirectory = APP_ROOT . '/storage/tmp/database-backups';
+        self::ensurePrivateDirectory($temporaryDirectory);
+        $destination = $temporaryDirectory . '/database-' . bin2hex(random_bytes(16)) . '.sql';
+        self::assertOutsidePublicDirectory($destination);
+
+        try {
+            self::writeDatabaseDump($pdo, $destination);
+            if (!is_file($destination) || (int) (filesize($destination) ?: 0) < 1) {
+                throw new RuntimeException('فایل پشتیبان پایگاه‌داده ساخته نشد یا خالی است.');
+            }
+            @chmod($destination, 0600);
+            return $destination;
+        } catch (Throwable $exception) {
+            if (is_file($destination)) {
+                @unlink($destination);
+            }
+            throw $exception;
+        }
+    }
+
     public static function extractDatabase(string $archivePath, string $destination): string
     {
         $manifest = self::inspect($archivePath);

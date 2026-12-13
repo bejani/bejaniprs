@@ -72,6 +72,10 @@ final class Application
                     $admin->dashboard();
                     return;
                 }
+                if ($path === '/admin/backup/database') {
+                    $admin->databaseBackup($method);
+                    return;
+                }
                 if ($path === '/admin/items') {
                     $admin->items($method);
                     return;

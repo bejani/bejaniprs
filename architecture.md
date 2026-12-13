@@ -15,6 +15,8 @@
 - `app/Support/Backup.php` فایل `tar.gz` می‌سازد که `database.sql`، objectها، manifest و checksum محتوا را دارد. اسرار و فایل `.env` عمداً خارج از آرشیو هستند. مسیر پیش‌فرض `storage/backups/` خارج از document root است.
 - `bin/restore.php` ابتدا آرشیو و checksumها را بدون تغییر داده اعتبارسنجی می‌کند. نوشتن objectها نیازمند `--apply` و تأیید تعاملی `RESTORE` است؛ جایگزینی کلیدهای همسان نیازمند `--overwrite` است.
 - SQL در مسیر جداگانه استخراج می‌شود و خودکار اجرا نمی‌شود؛ phpMyAdmin در InfinityFree یا ابزار MySQL محلی آن را وارد می‌کند. این جداسازی از حذف ناخواستهٔ جدول‌های دیتابیس فعال جلوگیری می‌کند.
+- داشبورد مدیر یک POST به `/admin/backup/database` می‌فرستد. Router مسیر را تنها پس از کنترل نقش مدیر می‌پذیرد؛ `AdminController` توکن CSRF را بررسی می‌کند.
+- برای دانلود وب، `Backup::createDatabaseSqlDump()` همان dump سازگار با FK را در فایل تصادفی و دسترسی محدود زیر `storage/tmp/database-backups/` می‌سازد. فایل فقط به‌صورت attachment و با no-cache stream می‌شود و پس از درخواست پاک می‌شود؛ خروجی فقط پایگاه‌داده را شامل می‌شود و فایل‌های بارگذاری‌شده را ندارد.
 - چون InfinityFree اتصال MySQL از بیرون هاست را مسدود می‌کند، export دیتابیس تولیدی از phpMyAdmin انجام می‌شود. اپراتور SQL را روی کامپیوتر محلی با آرشیو فایل‌های Supabase بسته‌بندی می‌کند.
 - فرایند فعلاً دستی است و زمان‌بندی یا حذف objectهای مقصد در دامنهٔ این ابزار نیست.
 
@@ -35,4 +37,4 @@
 ## نگاشت مسیرها
 - `/` خانه، `/about` معرفی، `/apps` فهرست قابل‌دسترسی، `/apps/{slug}` جزئیات.
 - `/login` ورود، `POST /logout` خروج، `/download/{id}` دانلود کنترل‌شده.
-- `/admin` داشبورد مدیر؛ `/admin/items` مدیریت اپ/محتوا؛ `/admin/users` مدیریت کاربر و مجوز؛ `/admin/activity` گزارش بازدیدها و درخواست‌های دانلود؛ `/admin/settings` مشخصات سایت.
+- `/admin` داشبورد مدیر؛ `POST /admin/backup/database` دانلود SQL دیتابیس؛ `/admin/items` مدیریت اپ/محتوا؛ `/admin/users` مدیریت کاربر و مجوز؛ `/admin/activity` گزارش بازدیدها و درخواست‌های دانلود؛ `/admin/settings` مشخصات سایت.

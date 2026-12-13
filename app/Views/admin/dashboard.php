@@ -10,3 +10,15 @@
     <article class="admin-info-card"><span class="eyebrow">گام بعدی</span><h2>قفسه‌ات را پر کن.</h2><p>اپ یا محتوای تازه بساز، سطح دسترسی‌اش را تعیین کن و اگر لازم است فایل همراهش را بارگذاری کن. فایل‌ها از مسیر عمومی وب قابل دسترسی مستقیم نیستند.</p><a class="text-link" href="<?= e(app_url('/admin/items')) ?>">مدیریت اپ‌ها و محتوا <?= icon('arrow') ?></a></article>
     <article class="admin-info-card invite-card"><span class="eyebrow">برای افراد خاص</span><h2>دسترسی را دقیق بده.</h2><p>برای هر نفر حساب جدا بساز و فقط آیتم‌های خصوصی موردنیازش را انتخاب کن. ثبت‌نام عمومی خاموش است.</p><a class="text-link" href="<?= e(app_url('/admin/users')) ?>">مدیریت کاربران <?= icon('arrow') ?></a></article>
 </section>
+<section class="admin-backup-panel" aria-labelledby="database-backup-title">
+    <div class="admin-backup-copy">
+        <span class="eyebrow">پشتیبان‌گیری</span>
+        <h2 id="database-backup-title">نسخهٔ پایگاه‌داده</h2>
+        <p>فایل SQL شامل جدول‌ها و اطلاعات دیتابیس است. فایل‌های اپ‌ها و محتوا، از جمله فایل‌های Supabase، داخل این نسخه نیستند.</p>
+        <p class="admin-backup-warning">این خروجی اطلاعات محرمانه و hash رمز حساب‌ها را دارد. آن را امن نگه دارید. import کردن SQL ممکن است جدول‌های مقصد را جایگزین کند.</p>
+    </div>
+    <form action="<?= e(app_url('/admin/backup/database')) ?>" method="post">
+        <input type="hidden" name="_csrf" value="<?= e($csrfToken) ?>">
+        <button class="button button-primary" type="submit"><?= icon('download') ?> دانلود بکاپ دیتابیس</button>
+    </form>
+</section>

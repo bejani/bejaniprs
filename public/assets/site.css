@@ -253,6 +253,12 @@ button { color: inherit; }
 .admin-info-card h2 { margin: 6px 0; font-size: 21px; }
 .admin-info-card p { max-width: 520px; min-height: 49px; color: var(--muted); font-size: 12px; line-height: 2; }
 .invite-card { background: linear-gradient(130deg,#fffefa,#f0edff); }
+.admin-backup-panel { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 16px; padding: 22px; border: 1px solid #ddd9f2; border-radius: 19px 19px 19px 6px; background: linear-gradient(125deg,#fff,#f3f1ff); }
+.admin-backup-copy { max-width: 780px; }
+.admin-backup-copy h2 { margin: 5px 0; font-size: 19px; }
+.admin-backup-copy p { margin: 4px 0; color: var(--muted); font-size: 11px; line-height: 1.9; }
+.admin-backup-copy .admin-backup-warning { color: #88443e; }
+.admin-backup-panel form { flex: 0 0 auto; margin: 0; }
 .admin-content-grid { display: grid; grid-template-columns: minmax(360px,.9fr) minmax(0,1.1fr); align-items: start; gap: 16px; }
 .users-layout { grid-template-columns: minmax(340px,.85fr) minmax(0,1.15fr); }
 .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 18px; }
@@ -449,6 +455,8 @@ button { color: inherit; }
   .stat-card strong { font-size: 35px; }
   .admin-welcome-grid { grid-template-columns: 1fr; }
   .admin-info-card { padding: 18px; }
+  .admin-backup-panel { align-items: flex-start; flex-direction: column; gap: 14px; padding: 18px; }
+  .admin-backup-panel form, .admin-backup-panel .button { width: 100%; }
   .admin-content-grid, .users-layout { grid-template-columns: 1fr; }
   .activity-filters { grid-template-columns: 1fr; }
   .activity-filter-actions { flex-wrap: wrap; }

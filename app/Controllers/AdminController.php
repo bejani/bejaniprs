@@ -10,9 +10,11 @@ use App\Repositories\ItemRepository;
 use App\Repositories\SettingsRepository;
 use App\Repositories\UserRepository;
 use App\Security\Csrf;
+use App\Support\Backup;
 use App\Support\Slug;
 use App\Support\Storage;
 use PDO;
+use RuntimeException;
 use Throwable;
 
 final class AdminController extends BaseController
@@ -36,6 +38,45 @@ final class AdminController extends BaseController
             'userCount' => $users,
             'draftCount' => $drafts,
         ], 'admin');
+    }
+
+    public function databaseBackup(string $method): void
+    {
+        if ($method !== 'POST') {
+            $this->methodNotAllowed();
+            return;
+        }
+        if (!Csrf::valid($_POST['_csrf'] ?? null)) {
+            flash('error', 'درخواست معتبر نیست؛ صفحه را دوباره بارگذاری کنید.');
+            redirect_to('/admin');
+        }
+
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_write_close();
+        }
+
+        $sqlPath = Backup::createDatabaseSqlDump($this->pdo);
+        try {
+            $size = filesize($sqlPath);
+            if ($size === false || $size < 1) {
+                throw new RuntimeException('فایل پشتیبان پایگاه‌داده خالی یا غیرقابل‌خواندن است.');
+            }
+            $filename = 'bejaniprs-database-' . date('Ymd-His') . '.sql';
+            header('Content-Type: application/sql; charset=utf-8');
+            header('Content-Disposition: attachment; filename="' . $filename . '"');
+            header('Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0');
+            header('Pragma: no-cache');
+            header('Expires: 0');
+            header('X-Content-Type-Options: nosniff');
+            header('Referrer-Policy: no-referrer');
+            if (readfile($sqlPath) === false) {
+                error_log('Database backup download stream failed.');
+            }
+        } finally {
+            if (is_file($sqlPath)) {
+                @unlink($sqlPath);
+            }
+        }
     }
 
     public function items(string $method): void

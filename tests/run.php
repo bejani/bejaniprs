@@ -56,9 +56,26 @@ $activityView = (string) file_get_contents(APP_ROOT . '/app/Views/admin/activity
 $siteController = (string) file_get_contents(APP_ROOT . '/app/Controllers/SiteController.php');
 $downloadController = (string) file_get_contents(APP_ROOT . '/app/Controllers/DownloadController.php');
 $application = (string) file_get_contents(APP_ROOT . '/app/Application.php');
+$adminController = (string) file_get_contents(APP_ROOT . '/app/Controllers/AdminController.php');
+$dashboardView = (string) file_get_contents(APP_ROOT . '/app/Views/admin/dashboard.php');
 $expect(str_contains($application, "'/admin/activity'") && str_contains($activityView, 'IP'), 'admin activity report route and visitor information are present');
 $expect(str_contains($activityMigration, 'CREATE TABLE IF NOT EXISTS item_activity') && str_contains($activityRepository, 'INSERT INTO item_activity'), 'activity events have a versioned database table and repository');
 $expect(str_contains($siteController, '->record($item, $this->user, \'view\')') && str_contains($downloadController, '->record($item, $this->user, \'download\')'), 'successful item views and authorized download requests are recorded');
+$adminGuardPosition = strpos($application, "if (str_starts_with(\$path, '/admin'))");
+$databaseBackupRoutePosition = strpos($application, "if (\$path === '/admin/backup/database')");
+$guardedBackupRoute = $adminGuardPosition !== false && $databaseBackupRoutePosition !== false
+    && $databaseBackupRoutePosition > $adminGuardPosition
+    && str_contains(substr($application, $adminGuardPosition, $databaseBackupRoutePosition - $adminGuardPosition), 'AccessPolicy::canManage($user)');
+$expect($guardedBackupRoute, 'database backup route is inside the admin-only authorization guard');
+$backupMethodPosition = strpos($adminController, 'public function databaseBackup(string $method): void');
+$backupMethodEnd = $backupMethodPosition === false ? false : strpos($adminController, 'public function items(string $method): void', $backupMethodPosition);
+$backupMethod = $backupMethodPosition !== false && $backupMethodEnd !== false
+    ? substr($adminController, $backupMethodPosition, $backupMethodEnd - $backupMethodPosition)
+    : '';
+$expect(str_contains($backupMethod, "if (\$method !== 'POST')") && str_contains($backupMethod, 'Csrf::valid($_POST[\'_csrf\'] ?? null)'), 'web database backup requires POST and a valid CSRF token');
+$expect(str_contains($backupMethod, 'Backup::createDatabaseSqlDump($this->pdo)') && str_contains($backupMethod, 'readfile($sqlPath)') && str_contains($backupMethod, 'unlink($sqlPath)'), 'web backup streams only a SQL dump and removes its temporary file');
+$expect(str_contains($dashboardView, "app_url('/admin/backup/database')") && str_contains($dashboardView, 'name="_csrf"')
+    && str_contains($dashboardView, 'فایل‌های اپ‌ها و محتوا') && str_contains($dashboardView, 'دانلود بکاپ دیتابیس'), 'admin dashboard offers a CSRF-protected database-only download and explains its scope');
 $expect(Slug::make('daily-notes for 2026') === 'daily-notes-for-2026', 'slug normalization');
 $expect((bool) preg_match('/\Aitem-[a-f0-9]{8}\z/', Slug::make('یادداشت فارسی'),), 'non-Latin slug gets a safe unique fallback');
 $expect(Storage::mimeMatchesExtension('apk', 'application/zip'), 'APK accepts the ZIP MIME reported by common Laragon Fileinfo builds');
