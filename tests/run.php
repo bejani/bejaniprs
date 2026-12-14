@@ -10,7 +10,7 @@ use App\Support\Backup;
 use App\Support\ContentCatalog;
 use App\Support\Slug;
 use App\Support\Storage;
-use App\Support\YouTubeVideo;
+use App\Support\AparatVideo;
 
 $checks = 0;
 $expect = static function (bool $condition, string $name) use (&$checks): void {
@@ -84,14 +84,15 @@ $expect(Storage::mimeMatchesExtension('apk', 'application/zip'), 'APK accepts th
 $expect(Storage::mimeMatchesExtension('ipa', 'application/x-itunes-ipa'), 'IPA accepts its platform-specific MIME type');
 $expect(Storage::mimeMatchesExtension('zip', 'application/x-zip-compressed'), 'ZIP accepts the common Windows compressed MIME type');
 $expect(!Storage::mimeMatchesExtension('png', 'application/zip'), 'ZIP content is not accepted for a PNG extension');
-$videoId = 'dQw4w9WgXcQ';
-$expect(YouTubeVideo::videoIdFromUrl('https://www.youtube.com/watch?v=' . $videoId) === $videoId, 'YouTube watch URLs yield a validated video ID');
-$expect(YouTubeVideo::videoIdFromUrl('https://youtu.be/' . $videoId . '?si=share') === $videoId, 'YouTube short links with share parameters are accepted');
-$expect(YouTubeVideo::videoIdFromUrl('https://www.youtube.com/shorts/' . $videoId) === $videoId, 'YouTube Shorts URLs are accepted');
-$expect(YouTubeVideo::videoIdFromUrl('https://youtube.com.evil.example/watch?v=' . $videoId) === null, 'lookalike video hosts are rejected');
-$expect(YouTubeVideo::videoIdFromUrl('javascript:alert(1)') === null, 'non-HTTPS and script URLs are rejected');
-$expect(YouTubeVideo::embedUrl($videoId) === 'https://www.youtube-nocookie.com/embed/' . $videoId, 'validated YouTube IDs produce privacy-enhanced embed URLs');
-$expect(YouTubeVideo::embedUrl('invalid') === null, 'invalid stored video IDs do not create embed URLs');
+$videoId = 'cz903';
+$expect(AparatVideo::videoIdFromUrl('https://www.aparat.com/v/' . $videoId) === $videoId, 'Aparat video page URLs yield a validated video ID');
+$expect(AparatVideo::videoIdFromUrl('https://aparat.com/v/' . $videoId . '/sample-title?ref=share') === $videoId, 'Aparat share URLs with a title and query are accepted');
+$expect(AparatVideo::videoIdFromUrl('https://www.aparat.com/video/video/embed/videohash/' . $videoId . '/vt/frame') === $videoId, 'official Aparat embed source URLs are accepted');
+$expect(AparatVideo::videoIdFromUrl('https://aparat.com.evil.example/v/' . $videoId) === null, 'lookalike Aparat hosts are rejected');
+$expect(AparatVideo::videoIdFromUrl('http://www.aparat.com/v/' . $videoId) === null, 'non-HTTPS Aparat URLs are rejected');
+$expect(AparatVideo::videoIdFromUrl('javascript:alert(1)') === null, 'script URLs are rejected');
+$expect(AparatVideo::embedUrl($videoId) === 'https://www.aparat.com/video/video/embed/videohash/' . $videoId . '/vt/frame', 'validated Aparat IDs produce official embed URLs');
+$expect(AparatVideo::embedUrl('invalid/video') === null, 'invalid stored video IDs do not create embed URLs');
 $catalogItems = [
     ['kind' => 'content', 'category' => 'آموزش', 'slug' => 'lesson'],
     ['kind' => 'content', 'category' => 'معرفی', 'slug' => 'intro'],
@@ -100,13 +101,16 @@ $catalogItems = [
 ];
 $expect(ContentCatalog::categoriesForContent($catalogItems) === ['آموزش', 'معرفی'], 'content filter options contain unique non-empty categories only');
 $expect(array_column(ContentCatalog::filter($catalogItems, 'content', 'آموزش'), 'slug') === ['lesson'], 'category filtering returns only matching content');
-$youtubeMigration = (string) file_get_contents(APP_ROOT . '/database/migrations/003_youtube_video_content.sql');
-$expect(str_contains($youtubeMigration, 'ADD COLUMN youtube_video_id VARCHAR(11) NULL'), 'versioned migration adds an optional YouTube video ID');
+$aparatMigration = (string) file_get_contents(APP_ROOT . '/database/migrations/004_aparat_video_content.sql');
+$expect(str_contains($aparatMigration, 'ADD COLUMN aparat_video_id VARCHAR(64) NULL'), 'versioned migration adds an optional Aparat video ID');
+$bootstrapSource = (string) file_get_contents(APP_ROOT . '/app/bootstrap.php');
+$expect(str_contains($bootstrapSource, 'frame-src https://www.aparat.com https://aparat.com')
+    && !str_contains($bootstrapSource, 'youtube'), 'CSP permits Aparat embeds and removes YouTube frame hosts');
 $adminItemsView = (string) file_get_contents(APP_ROOT . '/app/Views/admin/items.php');
 $detailView = (string) file_get_contents(APP_ROOT . '/app/Views/pages/item.php');
 $appsView = (string) file_get_contents(APP_ROOT . '/app/Views/pages/apps.php');
 $videoItem = [
-    'title' => 'نمونه ویدئو', 'kind' => 'content', 'youtube_video_id' => $videoId,
+    'title' => 'نمونه ویدئو', 'kind' => 'content', 'aparat_video_id' => $videoId,
     'accent' => 'violet', 'visibility' => 'public', 'status' => 'published',
     'category' => 'آموزش', 'summary' => 'توضیح کوتاه', 'updated_at' => null,
     'created_at' => null, 'body' => 'شرح محتوا', 'slug' => 'sample-video',
@@ -116,9 +120,9 @@ $item = $videoItem;
 ob_start();
 require APP_ROOT . '/app/Views/pages/item.php';
 $renderedVideoPage = (string) ob_get_clean();
-$expect(str_contains($adminItemsView, 'name="youtube_url"') && str_contains($detailView, 'YouTubeVideo::embedUrl')
-    && str_contains($renderedVideoPage, 'https://www.youtube-nocookie.com/embed/' . $videoId)
-    && str_contains($renderedVideoPage, '<iframe'), 'admin accepts YouTube links and content details render a generated player');
+$expect(str_contains($adminItemsView, 'name="aparat_url"') && str_contains($detailView, 'AparatVideo::embedUrl')
+    && str_contains($renderedVideoPage, 'https://www.aparat.com/video/video/embed/videohash/' . $videoId . '/vt/frame')
+    && str_contains($renderedVideoPage, '<iframe'), 'admin accepts Aparat links and content details render a generated player');
 $expect(str_contains($appsView, 'name="category"') && str_contains($appsView, 'catalog-kind-filters'), 'content catalogue exposes kind and category filters');
 $supabaseKey = 'supabase:items/' . str_repeat('a', 48) . '.apk';
 $expect(Storage::isSupabaseKey($supabaseKey), 'Supabase object keys use the provider prefix and a safe random filename');

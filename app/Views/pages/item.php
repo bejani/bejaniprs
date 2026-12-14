@@ -1,8 +1,8 @@
 <?php
 $pageTitle = $item['title'];
 $isPrivate = ($item['visibility'] ?? '') === 'private';
-$youtubeEmbedUrl = ($item['kind'] ?? '') === 'content'
-    ? \App\Support\YouTubeVideo::embedUrl($item['youtube_video_id'] ?? null)
+$aparatEmbedUrl = ($item['kind'] ?? '') === 'content'
+    ? \App\Support\AparatVideo::embedUrl($item['aparat_video_id'] ?? null)
     : null;
 ?>
 <section class="detail-shell page-shell">
@@ -16,8 +16,8 @@ $youtubeEmbedUrl = ($item['kind'] ?? '') === 'content'
             <span class="detail-date">به‌روزرسانی <?= e(format_date($item['updated_at'] ?? $item['created_at'] ?? null)) ?></span>
         </div>
         <div class="detail-body"><?= nl2br(e($item['body'])) ?></div>
-        <?php if ($youtubeEmbedUrl !== null): ?>
-            <div class="video-embed"><iframe src="<?= e($youtubeEmbedUrl) ?>" title="پخش ویدئو: <?= e($item['title']) ?>" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe></div>
+        <?php if ($aparatEmbedUrl !== null): ?>
+            <div class="video-embed"><iframe src="<?= e($aparatEmbedUrl) ?>" title="پخش ویدئوی آپارات: <?= e($item['title']) ?>" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>
         <?php endif; ?>
         <?php if (!empty($item['file_key'])): ?>
             <div class="download-panel"><div><strong><?= e($item['original_name']) ?></strong><small><?= number_format(((int) $item['file_size']) / 1048576, 2) ?> مگابایت · دریافت کنترل‌شده</small></div><a class="button button-primary" href="<?= e(app_url('/download/' . (int) $item['id'])) ?>"><?= icon('download') ?> دریافت فایل</a></div>

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-final class YouTubeVideo
+final class AparatVideo
 {
-    private const VIDEO_ID_PATTERN = '/\A[A-Za-z0-9_-]{11}\z/';
+    private const VIDEO_ID_PATTERN = '/\A[A-Za-z0-9_-]{1,64}\z/';
 
     public static function videoIdFromUrl(string $url): ?string
     {
@@ -25,18 +25,14 @@ final class YouTubeVideo
         }
 
         $host = strtolower((string) ($parts['host'] ?? ''));
-        $allowedHosts = ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be', 'www.youtu.be'];
-        if (!in_array($host, $allowedHosts, true)) {
+        if (!in_array($host, ['aparat.com', 'www.aparat.com', 'm.aparat.com'], true)) {
             return null;
         }
 
         $path = trim((string) ($parts['path'] ?? ''), '/');
-        if ($host === 'youtu.be' || $host === 'www.youtu.be') {
-            $videoId = $path !== '' && !str_contains($path, '/') ? $path : '';
-        } elseif ($path === 'watch') {
-            parse_str((string) ($parts['query'] ?? ''), $query);
-            $videoId = is_string($query['v'] ?? null) ? $query['v'] : '';
-        } elseif (preg_match('~\A(?:embed|shorts|live)/([^/]+)\z~', $path, $match)) {
+        if (preg_match('~\Av/([A-Za-z0-9_-]+)(?:/[^/]+)?\z~', $path, $match)) {
+            $videoId = $match[1];
+        } elseif (preg_match('~\Avideo/video/embed/videohash/([A-Za-z0-9_-]+)/vt/frame\z~', $path, $match)) {
             $videoId = $match[1];
         } else {
             return null;
@@ -51,7 +47,7 @@ final class YouTubeVideo
             return null;
         }
 
-        return 'https://www.youtube-nocookie.com/embed/' . $videoId;
+        return 'https://www.aparat.com/video/video/embed/videohash/' . $videoId . '/vt/frame';
     }
 
     public static function watchUrl(?string $videoId): ?string
@@ -60,6 +56,6 @@ final class YouTubeVideo
             return null;
         }
 
-        return 'https://youtu.be/' . $videoId;
+        return 'https://www.aparat.com/v/' . $videoId;
     }
 }
