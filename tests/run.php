@@ -169,6 +169,15 @@ $expect(str_contains($renderedActivity, '/bejaniprs/admin/activity/export?type=v
 $expect(str_contains($application, "'/profile-image'") && str_contains($profileImageController, 'ProfileImage::isSafeKey'), 'profile image route serves only validated image keys');
 $expect(str_contains($settingsView, 'name="profile_image"') && str_contains($settingsView, 'enctype="multipart/form-data"') && str_contains($adminController, 'ProfileImage::validateUpload'), 'admin profile settings accept and validate image uploads');
 $expect(str_contains($aboutView, "app_url('/profile-image')") && str_contains($settingsView, 'remove_profile_image'), 'public about page shows the uploaded portrait and admin can remove it');
+$defaultSiteSettings = require APP_ROOT . '/config/site.php';
+$expect(str_contains($aboutView, 'دکتری مدیریت اطلاعات سلامت') && str_contains($aboutView, 'شبیه‌ساز برونکوسکوپی')
+    && str_contains($aboutView, 'دانشگاه خوارزمی') && str_contains($aboutView, 'آزمون ورودی کارشناسی ارشد'), 'about page includes selected education, research, teaching, and award details from the CV');
+$expect(str_contains($aboutView, 'https://doi.org/10.1002/hsr2.1398')
+    && str_contains($aboutView, 'https://doi.org/10.1186/s12894-022-01127-z'), 'about page links selected publications to their DOI records');
+$expect(!str_contains($aboutView, '+98') && !str_contains($aboutView, 'Araz 4d'), 'about page does not expose the CV phone number or home address');
+$expect(str_contains($siteCss, '.resume-card-grid') && str_contains($siteCss, '.resume-publication-list')
+    && str_contains($siteCss, '@media (max-width: 720px)'), 'CV sections have dedicated responsive styles');
+$expect(str_contains($defaultSiteSettings['about'], 'پژوهشگر انفورماتیک سلامت'), 'new installations use the updated CV-based introduction');
 $expect(str_contains($activityMigration, 'CREATE TABLE IF NOT EXISTS item_activity') && str_contains($activityRepository, 'INSERT INTO item_activity'), 'activity events have a versioned database table and repository');
 $expect(str_contains($siteController, '->record($item, $this->user, \'view\')') && str_contains($downloadController, '->record($item, $this->user, \'download\')'), 'successful item views and authorized download requests are recorded');
 $expect(str_contains($siteController, "\$item['view_count'] = (int) (\$item['view_count'] ?? 0) + 1;")
