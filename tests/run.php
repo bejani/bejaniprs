@@ -173,6 +173,24 @@ $catalogItems = [
 $expect(ContentCatalog::categoriesForContent($catalogItems) === ['آموزش', 'معرفی'], 'content filter options contain unique non-empty categories only');
 $expect(array_column(ContentCatalog::filter($catalogItems, 'content', 'آموزش'), 'slug') === ['lesson'], 'category filtering returns only matching content');
 $aparatMigration = (string) file_get_contents(APP_ROOT . '/database/migrations/004_aparat_video_content.sql');
+$commentMigration = (string) file_get_contents(APP_ROOT . '/database/migrations/005_item_comments.sql');
+$commentRepositorySource = (string) file_get_contents(APP_ROOT . '/app/Repositories/CommentRepository.php');
+$commentControllerSource = (string) file_get_contents(APP_ROOT . '/app/Controllers/SiteController.php');
+$adminCommentsSource = (string) file_get_contents(APP_ROOT . '/app/Views/admin/comments.php');
+$expect(str_contains($commentMigration, 'CREATE TABLE IF NOT EXISTS item_comments')
+    && str_contains($commentMigration, "DEFAULT 'pending'")
+    && str_contains($commentMigration, 'idx_item_comments_public'), 'comments migration creates pending-by-default rows with a public lookup index');
+$expect(str_contains($commentRepositorySource, "status = 'approved'")
+    && str_contains($commentRepositorySource, "WHERE id = :id AND status = 'pending'")
+    && str_contains($commentRepositorySource, "VALUES (:item_id, :user_id, :author_name, :body, 'pending')")
+    && str_contains($commentRepositorySource, 'PUBLIC_PAGE_SIZE = 20'), 'repository exposes only approved comments, moderates pending comments, and bounds public pages');
+$expect(str_contains($commentControllerSource, 'Csrf::valid($_POST[\'_csrf\'] ?? null)')
+    && str_contains($commentControllerSource, '$this->user === null')
+    && str_contains($commentControllerSource, 'findVisibleBySlug($slug, $this->user)')
+    && str_contains($commentControllerSource, "!== 'content'"), 'comment submission requires login, CSRF and access to a content item');
+$expect(str_contains($application, "'/admin/comments'")
+    && str_contains($adminController, 'public function comments(string $method): void')
+    && str_contains($adminLayout, "app_url('/admin/comments')"), 'moderation page is routed behind the admin guard and linked in admin navigation');
 $expect(str_contains($aparatMigration, 'ADD COLUMN aparat_video_id VARCHAR(64) NULL'), 'versioned migration adds an optional Aparat video ID');
 $bootstrapSource = (string) file_get_contents(APP_ROOT . '/app/bootstrap.php');
 $expect(str_contains($bootstrapSource, 'frame-src https://www.aparat.com https://aparat.com')
@@ -201,6 +219,8 @@ require APP_ROOT . '/app/Views/partials/item-card.php';
 $renderedZeroCountCard = (string) ob_get_clean();
 $expect(str_contains($renderedZeroCountCard, 'aria-label="0 بازدید"'), 'public card displays zero views when no count is supplied');
 $item = $videoItem;
+$user = null;
+$comments = [];
 ob_start();
 require APP_ROOT . '/app/Views/pages/item.php';
 $renderedVideoPage = (string) ob_get_clean();
@@ -209,6 +229,54 @@ $expect(str_contains($adminItemsView, 'name="aparat_url"') && str_contains($deta
     && str_contains($renderedVideoPage, '<iframe'), 'admin accepts Aparat links and content details render a generated player');
 $expect(str_contains($renderedVideoPage, 'class="view-count view-count-detail"')
     && str_contains($renderedVideoPage, '8') && str_contains($renderedVideoPage, 'بازدید'), 'public item details render the view count');
+$expect(str_contains($renderedVideoPage, 'id="comments"')
+    && str_contains($renderedVideoPage, 'ورود برای نوشتن دیدگاه'), 'content detail invites guests to sign in before commenting');
+$user = ['id' => 4, 'username' => 'member', 'display_name' => 'عضو آزمایشی', 'role' => 'member', 'is_active' => 1];
+$comments = [[
+    'id' => 91,
+    'author_name_snapshot' => 'عضو آزمایشی',
+    'body' => '<script>alert("x")</script> دیدگاه امن',
+    'created_at' => '2026-12-14 12:00:00',
+]];
+$commentsCount = 21;
+$commentPage = 1;
+$commentPages = 2;
+ob_start();
+require APP_ROOT . '/app/Views/pages/item.php';
+$renderedMemberCommentPage = (string) ob_get_clean();
+$expect(str_contains($renderedMemberCommentPage, 'name="_csrf"')
+    && str_contains($renderedMemberCommentPage, 'name="body"')
+    && str_contains($renderedMemberCommentPage, 'ارسال برای بررسی'), 'signed-in content page renders the CSRF-protected comment form');
+$expect(str_contains($renderedMemberCommentPage, '&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;')
+    && !str_contains($renderedMemberCommentPage, '<script>alert'), 'approved comment body is escaped as plain text in public output');
+$expect(str_contains($renderedMemberCommentPage, 'comment_page=2')
+    && str_contains($renderedMemberCommentPage, '21 دیدگاه تأییدشده'), 'public comment count and pagination controls represent the full approved list');
+$statusFilter = 'pending';
+$comments = [[
+    'id' => 91,
+    'item_title' => 'نمونه ویدئو',
+    'item_slug' => 'sample-video',
+    'author_name_snapshot' => 'عضو آزمایشی',
+    'body' => '<b>نیازمند بررسی</b>',
+    'status' => 'pending',
+    'created_at' => '2026-12-14 12:00:00',
+]];
+$total = 1;
+$page = 1;
+$pages = 1;
+ob_start();
+require APP_ROOT . '/app/Views/admin/comments.php';
+$renderedAdminComments = (string) ob_get_clean();
+$expect(str_contains($adminCommentsSource, 'name="action" value="approve"')
+    && str_contains($renderedAdminComments, 'name="action" value="approve"')
+    && str_contains($renderedAdminComments, 'name="action" value="reject"'), 'admin moderation page renders approve and reject actions for pending comments');
+$expect(str_contains($renderedAdminComments, '&lt;b&gt;نیازمند بررسی&lt;/b&gt;')
+    && !str_contains($renderedAdminComments, '<b>نیازمند بررسی</b>'), 'moderation queue escapes comment text instead of rendering user HTML');
+$user = null;
+$comments = [];
+$commentsCount = 0;
+$commentPage = 1;
+$commentPages = 1;
 $expect(str_contains($appsView, 'name="category"') && str_contains($appsView, 'catalog-kind-filters'), 'content catalogue exposes kind and category filters');
 $attachmentItem = $videoItem;
 $attachmentItem['id'] = 57;

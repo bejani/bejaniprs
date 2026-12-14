@@ -6,7 +6,9 @@ namespace App\Controllers;
 
 use App\Database;
 use App\Repositories\ActivityRepository;
+use App\Repositories\CommentRepository;
 use App\Repositories\ItemRepository;
+use App\Security\Csrf;
 use App\Support\ContentCatalog;
 use Throwable;
 
@@ -45,7 +47,8 @@ final class SiteController extends BaseController
 
     public function item(string $slug): void
     {
-        $item = (new ItemRepository(Database::connection()))->findVisibleBySlug($slug, $this->user);
+        $pdo = Database::connection();
+        $item = (new ItemRepository($pdo))->findVisibleBySlug($slug, $this->user);
         if ($item === null) {
             $this->notFound();
             return;
@@ -56,6 +59,66 @@ final class SiteController extends BaseController
         } catch (Throwable $exception) {
             error_log('Item view activity log failed: ' . $exception::class);
         }
-        $this->page('pages/item', ['item' => $item]);
+        $commentListing = ['comments' => [], 'total' => 0, 'page' => 1, 'pages' => 1];
+        if (($item['kind'] ?? '') === 'content') {
+            $requestedCommentPage = filter_var($_GET['comment_page'] ?? null, FILTER_VALIDATE_INT);
+            $commentPage = $requestedCommentPage !== false && $requestedCommentPage !== null && $requestedCommentPage > 0
+                ? (int) $requestedCommentPage
+                : 1;
+            $commentListing = (new CommentRepository($pdo))->approvedForItem((int) $item['id'], $commentPage);
+        }
+        $this->page('pages/item', [
+            'item' => $item,
+            'comments' => $commentListing['comments'],
+            'commentsCount' => $commentListing['total'],
+            'commentPage' => $commentListing['page'],
+            'commentPages' => $commentListing['pages'],
+        ]);
+    }
+
+    public function submitComment(string $slug, string $method): void
+    {
+        if ($method !== 'POST') {
+            $this->methodNotAllowed();
+            return;
+        }
+        $detailPath = '/apps/' . $slug;
+        if ($this->user === null) {
+            flash('error', 'برای ثبت دیدگاه ابتدا با حساب کاربری خود وارد شوید.');
+            redirect_to('/login');
+        }
+        if (!Csrf::valid($_POST['_csrf'] ?? null)) {
+            flash('error', 'نشست فرم معتبر نیست؛ دوباره تلاش کنید.');
+            redirect_to($detailPath . '#comments');
+        }
+
+        $pdo = Database::connection();
+        $item = (new ItemRepository($pdo))->findVisibleBySlug($slug, $this->user);
+        if ($item === null || ($item['kind'] ?? '') !== 'content') {
+            $this->notFound();
+            return;
+        }
+
+        $body = is_string($_POST['body'] ?? null) ? trim($_POST['body']) : '';
+        if ($body === '' || mb_strlen($body, 'UTF-8') > 2000) {
+            flash('error', 'متن دیدگاه را وارد کنید؛ حداکثر طول آن ۲۰۰۰ نویسه است.');
+            redirect_to($detailPath . '#comments');
+        }
+
+        $displayName = trim((string) ($this->user['display_name'] ?? $this->user['username'] ?? 'کاربر'));
+        $authorName = mb_substr($displayName !== '' ? $displayName : 'کاربر', 0, 120, 'UTF-8');
+        try {
+            (new CommentRepository($pdo))->create(
+                (int) $item['id'],
+                (int) $this->user['id'],
+                $authorName,
+                $body,
+            );
+            flash('success', 'دیدگاه شما ثبت شد و پس از تأیید مدیر نمایش داده می‌شود.');
+        } catch (Throwable $exception) {
+            error_log('Item comment submission failed: ' . $exception::class);
+            flash('error', 'ثبت دیدگاه انجام نشد؛ لطفاً دوباره تلاش کنید.');
+        }
+        redirect_to($detailPath . '#comments');
     }
 }

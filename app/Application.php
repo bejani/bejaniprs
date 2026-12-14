@@ -59,6 +59,10 @@ final class Application
                 (new SiteController($user))->apps();
                 return;
             }
+            if (preg_match('#\A/apps/([a-z0-9-]{1,110})/comments\z#', $path, $match)) {
+                (new SiteController($user))->submitComment($match[1], $method);
+                return;
+            }
             if (preg_match('#\A/apps/([a-z0-9-]{1,110})\z#', $path, $match) && $method === 'GET') {
                 (new SiteController($user))->item($match[1]);
                 return;
@@ -91,6 +95,10 @@ final class Application
                 }
                 if ($path === '/admin/activity') {
                     $admin->activity($method);
+                    return;
+                }
+                if ($path === '/admin/comments') {
+                    $admin->comments($method);
                     return;
                 }
                 if ($path === '/admin/settings') {

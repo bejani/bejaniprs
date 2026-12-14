@@ -6,6 +6,7 @@ namespace App\Controllers;
 
 use App\Database;
 use App\Repositories\ActivityRepository;
+use App\Repositories\CommentRepository;
 use App\Repositories\ItemRepository;
 use App\Repositories\SettingsRepository;
 use App\Repositories\UserRepository;
@@ -125,6 +126,66 @@ final class AdminController extends BaseController
             'eventType' => $eventType,
             'itemId' => $itemId,
         ]), 'admin');
+    }
+
+    public function comments(string $method): void
+    {
+        if ($method === 'POST') {
+            $this->moderateComment();
+            return;
+        }
+        if ($method !== 'GET') {
+            $this->methodNotAllowed();
+            return;
+        }
+
+        $requestedStatus = is_string($_GET['status'] ?? null) ? $_GET['status'] : 'pending';
+        $statusFilter = in_array($requestedStatus, ['pending', 'approved', 'rejected', 'all'], true)
+            ? $requestedStatus
+            : 'pending';
+        $requestedPage = filter_var($_GET['page'] ?? null, FILTER_VALIDATE_INT);
+        $page = $requestedPage !== false && $requestedPage !== null && $requestedPage > 0
+            ? (int) $requestedPage
+            : 1;
+        $listing = (new CommentRepository($this->pdo))->latestForAdmin($statusFilter, $page);
+        $this->page('admin/comments', array_merge($listing, ['statusFilter' => $statusFilter]), 'admin');
+    }
+
+    private function moderateComment(): void
+    {
+        $returnStatus = is_string($_POST['return_status'] ?? null) ? $_POST['return_status'] : 'pending';
+        if (!in_array($returnStatus, ['pending', 'approved', 'rejected', 'all'], true)) {
+            $returnStatus = 'pending';
+        }
+        $redirectPath = '/admin/comments?status=' . rawurlencode($returnStatus);
+        if (!Csrf::valid($_POST['_csrf'] ?? null)) {
+            flash('error', 'درخواست معتبر نیست؛ صفحه را دوباره بارگذاری کنید.');
+            redirect_to($redirectPath);
+        }
+
+        $action = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
+        $status = match ($action) {
+            'approve' => 'approved',
+            'reject' => 'rejected',
+            default => '',
+        };
+        $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
+        if ($status === '' || $id === false || $id === null || $id < 1) {
+            flash('error', 'عملیات یا شناسهٔ دیدگاه معتبر نیست.');
+            redirect_to($redirectPath);
+        }
+
+        $changed = (new CommentRepository($this->pdo))->moderatePending(
+            (int) $id,
+            (int) ($this->user['id'] ?? 0),
+            $status,
+        );
+        if ($changed) {
+            flash('success', $status === 'approved' ? 'دیدگاه تأیید شد و نمایش داده می‌شود.' : 'دیدگاه رد شد.');
+        } else {
+            flash('error', 'دیدگاه در انتظار بررسی پیدا نشد؛ شاید قبلاً بررسی شده باشد.');
+        }
+        redirect_to($redirectPath);
     }
 
     private function saveItem(): void
