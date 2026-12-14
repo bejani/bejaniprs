@@ -16,6 +16,8 @@ final class Storage
         'pdf' => ['application/pdf', 'application/octet-stream'],
         'ppt' => ['application/vnd.ms-powerpoint', 'application/octet-stream'],
         'pptx' => ['application/vnd.openxmlformats-officedocument.presentationml.presentation', 'application/zip'],
+        'xls' => ['application/vnd.ms-excel', 'application/x-ole-storage', 'application/octet-stream'],
+        'xlsx' => ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/zip'],
         'png' => ['image/png'],
         'jpg' => ['image/jpeg'],
         'jpeg' => ['image/jpeg'],

@@ -82,7 +82,8 @@ $csrfToken = 'test-csrf-token';
 ob_start();
 require APP_ROOT . '/app/Views/admin/items.php';
 $renderedAdminItems = (string) ob_get_clean();
-$expect(str_contains($renderedAdminItems, 'accept=".apk,.ipa,.zip,.pdf,.ppt,.pptx')
+$expect(str_contains($renderedAdminItems, 'accept=".apk,.ipa,.zip,.pdf,.ppt,.pptx,.xls,.xlsx')
+    && str_contains($renderedAdminItems, 'فایل اکسل (XLS/XLSX)')
     && str_contains($renderedAdminItems, 'فایل قابل‌اشتراک'), 'admin upload form renders the supported attachment formats');
 $items = [[
     'id' => 12, 'kind' => 'app', 'title' => 'ابزار آزمایشی', 'slug' => 'test-tool',
@@ -195,6 +196,11 @@ $expect(Storage::mimeMatchesExtension('zip', 'application/x-zip-compressed'), 'Z
 $expect(Storage::mimeMatchesExtension('ppt', 'application/vnd.ms-powerpoint'), 'legacy PowerPoint files accept their registered MIME type');
 $expect(Storage::mimeMatchesExtension('pptx', 'application/vnd.openxmlformats-officedocument.presentationml.presentation')
     && Storage::mimeMatchesExtension('pptx', 'application/zip'), 'PPTX accepts official and common Fileinfo ZIP MIME types');
+$expect(Storage::mimeMatchesExtension('xls', 'application/vnd.ms-excel')
+    && Storage::mimeMatchesExtension('xls', 'application/x-ole-storage'), 'XLS accepts registered and common OLE spreadsheet MIME types');
+$expect(Storage::mimeMatchesExtension('xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+    && Storage::mimeMatchesExtension('xlsx', 'application/zip'), 'XLSX accepts official and common Fileinfo ZIP MIME types');
+$expect(!Storage::mimeMatchesExtension('xlsx', 'image/png') && !Storage::mimeMatchesExtension('xls', 'image/png'), 'Excel extensions reject unrelated image content');
 $expect(!Storage::mimeMatchesExtension('pptx', 'image/png'), 'PowerPoint extension rejects image content');
 $expect(!Storage::mimeMatchesExtension('png', 'application/zip'), 'ZIP content is not accepted for a PNG extension');
 $readSupabaseStart = strpos($storageSource, 'public function readSupabaseObject(');
