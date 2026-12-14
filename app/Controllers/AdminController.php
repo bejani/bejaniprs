@@ -11,6 +11,7 @@ use App\Repositories\ItemRepository;
 use App\Repositories\SettingsRepository;
 use App\Repositories\UserRepository;
 use App\Security\Csrf;
+use App\Support\ActivitySpreadsheet;
 use App\Support\Backup;
 use App\Support\ProfileImage;
 use App\Support\Slug;
@@ -126,6 +127,23 @@ final class AdminController extends BaseController
             'eventType' => $eventType,
             'itemId' => $itemId,
         ]), 'admin');
+    }
+
+    public function activityExport(string $method): void
+    {
+        if ($method !== 'GET') {
+            $this->methodNotAllowed();
+            return;
+        }
+
+        $eventType = in_array($_GET['type'] ?? '', ['view', 'download'], true) ? (string) $_GET['type'] : '';
+        $itemId = filter_var($_GET['item'] ?? null, FILTER_VALIDATE_INT);
+        $itemId = $itemId !== false && $itemId !== null && $itemId > 0 ? (int) $itemId : 0;
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_write_close();
+        }
+        $events = (new ActivityRepository($this->pdo))->export($eventType, $itemId);
+        ActivitySpreadsheet::download($events);
     }
 
     public function comments(string $method): void

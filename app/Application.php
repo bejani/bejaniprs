@@ -93,6 +93,10 @@ final class Application
                     $admin->users($method);
                     return;
                 }
+                if ($path === '/admin/activity/export') {
+                    $admin->activityExport($method);
+                    return;
+                }
                 if ($path === '/admin/activity') {
                     $admin->activity($method);
                     return;

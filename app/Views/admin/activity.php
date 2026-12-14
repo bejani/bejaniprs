@@ -32,9 +32,10 @@ $paginationUrl = static function (int $targetPage) use ($filterQuery): string {
                 <option value="download" <?= $eventType === 'download' ? 'selected' : '' ?>>درخواست دانلود</option>
             </select>
         </label>
-        <div class="activity-filter-actions"><button class="button button-primary" type="submit">اعمال فیلتر</button><a class="tiny-link" href="<?= e(app_url('/admin/activity')) ?>">پاک‌کردن فیلترها</a></div>
+        <div class="activity-filter-actions"><button class="button button-primary" type="submit">اعمال فیلتر</button><a class="button button-primary" href="<?= e(app_url('/admin/activity/export') . ($filterQuery === [] ? '' : '?' . http_build_query($filterQuery))) ?>">دانلود فایل Excel</a><a class="tiny-link" href="<?= e(app_url('/admin/activity')) ?>">پاک‌کردن فیلترها</a></div>
     </form>
 
+    <p class="activity-export-note">خروجی شامل همهٔ رویدادهای مطابق فیلترهای بالا است، نه فقط صفحهٔ فعلی. فایل Excel با مرورگرها و صفحه‌گسترده‌های رایج باز می‌شود.</p>
     <p class="activity-privacy-note">برای همهٔ این رویدادها، IP و اطلاعات مرورگر ثبت می‌شود؛ برای اعضای واردشده، نام حساب هم ثبت می‌شود. IP به‌تنهایی هویت واقعی فرد را مشخص نمی‌کند. «درخواست دانلود» یعنی درخواست مجاز به مسیر دریافت رسیده؛ اتمام دانلود از فضای ابری قابل تأیید قطعی نیست.</p>
     <div class="activity-table-heading"><strong><?= number_format($total) ?> رویداد</strong><span>صفحهٔ <?= (int) $page ?> از <?= (int) $pages ?></span></div>
     <div class="activity-table-wrap">

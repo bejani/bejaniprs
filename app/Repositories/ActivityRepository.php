@@ -89,4 +89,27 @@ final class ActivityRepository
             'pages' => $pages,
         ];
     }
+
+    /** @return list<array<string, mixed>> */
+    public function export(string $eventType = '', int $itemId = 0): array
+    {
+        $conditions = [];
+        $parameters = [];
+        if (in_array($eventType, ['view', 'download'], true)) {
+            $conditions[] = 'event_type = :event_type';
+            $parameters['event_type'] = $eventType;
+        }
+        if ($itemId > 0) {
+            $conditions[] = 'item_id = :item_id';
+            $parameters['item_id'] = $itemId;
+        }
+        $where = $conditions === [] ? '' : ' WHERE ' . implode(' AND ', $conditions);
+        $statement = $this->pdo->prepare(
+            'SELECT id, item_id, item_title_snapshot, item_slug_snapshot, event_type, user_id, '
+            . 'account_username, account_display_name, account_role, ip_address, user_agent, created_at '
+            . 'FROM item_activity' . $where . ' ORDER BY created_at DESC, id DESC'
+        );
+        $statement->execute($parameters);
+        return $statement->fetchAll();
+    }
 }

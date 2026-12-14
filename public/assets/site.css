@@ -340,6 +340,7 @@ button { color: inherit; }
 .activity-filters select { min-height: 42px; padding: 8px 11px; border: 1px solid #dfdce0; border-radius: 10px; color: var(--ink); background: #fff; font: inherit; }
 .activity-filter-actions { display: flex; align-items: center; gap: 12px; }
 .activity-filter-actions .button { min-height: 42px; }
+.activity-export-note { margin: 12px 0 0; color: #777586; font-size: 10px; line-height: 1.8; }
 .activity-privacy-note { margin: 15px 0; padding: 10px 12px; border-radius: 10px; color: #625d77; background: #f7f5ff; font-size: 10px; line-height: 1.9; }
 .activity-table-heading { display: flex; justify-content: space-between; gap: 12px; margin: 16px 0 8px; color: #777586; font-size: 10px; }
 .activity-table-heading strong { color: #49465e; }

@@ -12,6 +12,7 @@ use App\Support\Slug;
 use App\Support\Storage;
 use App\Support\ProfileImage;
 use App\Support\AparatVideo;
+use App\Support\ActivitySpreadsheet;
 
 $checks = 0;
 $expect = static function (bool $condition, string $name) use (&$checks): void {
@@ -77,6 +78,7 @@ $activityRepository = (string) file_get_contents(APP_ROOT . '/app/Repositories/A
 $itemRepositorySource = (string) file_get_contents(APP_ROOT . '/app/Repositories/ItemRepository.php');
 $activityMigration = (string) file_get_contents(APP_ROOT . '/database/migrations/002_item_activity.sql');
 $activityView = (string) file_get_contents(APP_ROOT . '/app/Views/admin/activity.php');
+$activitySpreadsheetSource = (string) file_get_contents(APP_ROOT . '/app/Support/ActivitySpreadsheet.php');
 $siteController = (string) file_get_contents(APP_ROOT . '/app/Controllers/SiteController.php');
 $downloadController = (string) file_get_contents(APP_ROOT . '/app/Controllers/DownloadController.php');
 $application = (string) file_get_contents(APP_ROOT . '/app/Application.php');
@@ -90,6 +92,58 @@ $settingsView = (string) file_get_contents(APP_ROOT . '/app/Views/admin/settings
 $aboutView = (string) file_get_contents(APP_ROOT . '/app/Views/pages/about.php');
 $dashboardView = (string) file_get_contents(APP_ROOT . '/app/Views/admin/dashboard.php');
 $expect(str_contains($application, "'/admin/activity'") && str_contains($activityView, 'IP'), 'admin activity report route and visitor information are present');
+$expect(str_contains($application, "'/admin/activity/export'")
+    && str_contains($adminController, 'public function activityExport(string $method): void')
+    && str_contains($adminController, 'ActivitySpreadsheet::download($events)'), 'activity export endpoint is routed through the admin controller');
+$expect(str_contains($activityRepository, 'public function export(string $eventType = \'\', int $itemId = 0)')
+    && str_contains($activityRepository, 'ORDER BY created_at DESC, id DESC')
+    && !str_contains(substr($activityRepository, strpos($activityRepository, 'public function export(')), 'LIMIT '), 'activity export returns every matching row without pagination');
+$expect(str_contains($activityView, "app_url('/admin/activity/export')")
+    && str_contains($activityView, 'http_build_query($filterQuery)')
+    && str_contains($activityView, 'نه فقط صفحهٔ فعلی'), 'activity export preserves current report filters and includes all pages');
+$expect(str_contains($activitySpreadsheetSource, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+    && str_contains($activitySpreadsheetSource, '\\xEF\\xBB\\xBF')
+    && str_contains($activitySpreadsheetSource, 'inlineStr'), 'activity exporter supports Excel XLSX and a UTF-8 CSV fallback with text-safe cells');
+if (class_exists(\PharData::class)) {
+    $xlsxPath = ActivitySpreadsheet::createXlsx([[
+        'created_at' => '2026-12-14 12:30:00',
+        'event_type' => 'view',
+        'item_title_snapshot' => 'عنوان <آزمایشی>',
+        'item_slug_snapshot' => 'test-item',
+        'account_username' => '',
+        'account_display_name' => '',
+        'account_role' => '',
+        'ip_address' => '=2+2',
+        'user_agent' => 'Browser & test',
+    ]]);
+    $xlsxArchive = new \PharData($xlsxPath, 0, null, \Phar::ZIP);
+    $worksheetXml = $xlsxArchive['xl/worksheets/sheet1.xml']->getContent();
+    $packageTypesXml = $xlsxArchive['[Content_Types].xml']->getContent();
+    $privateTemporaryPermissions = (fileperms($xlsxPath) & 0777) === 0600
+        && (fileperms(dirname($xlsxPath)) & 0777) === 0700;
+    unset($xlsxArchive);
+    unlink($xlsxPath);
+    $expect(str_contains($packageTypesXml, 'spreadsheetml.sheet.main+xml')
+        && str_contains($worksheetXml, 'عنوان &lt;آزمایشی&gt;')
+        && str_contains($worksheetXml, 't="inlineStr"')
+        && str_contains($worksheetXml, '=2+2')
+        && $privateTemporaryPermissions, 'generated XLSX has a valid package, text-safe cells and a private temporary file');
+}
+$renderActivityReport = static function (): string {
+    $eventType = 'view';
+    $itemId = 12;
+    $items = [['id' => 12, 'title' => 'ابزار آزمایشی']];
+    $events = [];
+    $total = 51;
+    $page = 2;
+    $pages = 2;
+    ob_start();
+    require APP_ROOT . '/app/Views/admin/activity.php';
+    return (string) ob_get_clean();
+};
+$renderedActivity = $renderActivityReport();
+$expect(str_contains($renderedActivity, '/bejaniprs/admin/activity/export?type=view&amp;item=12')
+    && str_contains($renderedActivity, 'نه فقط صفحهٔ فعلی'), 'rendered activity report retains selected filters in the export link');
 $expect(str_contains($application, "'/profile-image'") && str_contains($profileImageController, 'ProfileImage::isSafeKey'), 'profile image route serves only validated image keys');
 $expect(str_contains($settingsView, 'name="profile_image"') && str_contains($settingsView, 'enctype="multipart/form-data"') && str_contains($adminController, 'ProfileImage::validateUpload'), 'admin profile settings accept and validate image uploads');
 $expect(str_contains($aboutView, "app_url('/profile-image')") && str_contains($settingsView, 'remove_profile_image'), 'public about page shows the uploaded portrait and admin can remove it');
