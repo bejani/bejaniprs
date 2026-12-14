@@ -258,6 +258,18 @@ final class Storage
         return $written;
     }
 
+    public function readSupabaseObject(string $objectPath): string
+    {
+        if ($this->driver() !== 'supabase' || !self::isSafeSupabaseObjectPath($objectPath)) {
+            throw new RuntimeException('مسیر فایل Supabase برای نمایش معتبر نیست.');
+        }
+        return $this->supabaseRequest(
+            'GET',
+            '/object/' . rawurlencode($this->bucket()) . '/' . $this->encodeObjectPath($objectPath),
+            ''
+        );
+    }
+
     public function restoreLocalFile(string $key, string $sourcePath, bool $overwrite = false): void
     {
         if ($this->driver() !== 'local' || !self::isLocalKey($key) || !is_file($sourcePath)) {

@@ -7,6 +7,7 @@ namespace App;
 use App\Controllers\AdminController;
 use App\Controllers\AuthController;
 use App\Controllers\DownloadController;
+use App\Controllers\ProfileImageController;
 use App\Controllers\SiteController;
 use App\Security\Auth;
 use App\Security\AccessPolicy;
@@ -36,6 +37,10 @@ final class Application
                     return;
                 }
                 (new DownloadController($user))->download((int) $match[1]);
+                return;
+            }
+            if ($path === '/profile-image') {
+                (new ProfileImageController($user))->show($method);
                 return;
             }
             if ($path === '/') {

@@ -11,6 +11,7 @@ use App\Repositories\SettingsRepository;
 use App\Repositories\UserRepository;
 use App\Security\Csrf;
 use App\Support\Backup;
+use App\Support\ProfileImage;
 use App\Support\Slug;
 use App\Support\Storage;
 use App\Support\AparatVideo;
@@ -387,7 +388,39 @@ final class AdminController extends BaseController
                     }
                 }
             }
-            (new SettingsRepository($this->pdo))->save($values);
+
+            $currentImage = (string) (app_settings()['profile_image'] ?? '');
+            $upload = $_FILES['profile_image'] ?? null;
+            $hasNewImage = is_array($upload) && (int) ($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
+            $removeImage = isset($_POST['remove_profile_image']);
+            $storage = new Storage();
+            $newImage = null;
+            if ($hasNewImage) {
+                try {
+                    ProfileImage::validateUpload($upload);
+                    $newImage = $storage->store($upload);
+                } catch (Throwable $exception) {
+                    flash('error', $exception->getMessage());
+                    redirect_to('/admin/settings');
+                }
+                $values['profile_image'] = $newImage['key'];
+            } elseif ($removeImage) {
+                $values['profile_image'] = '';
+            }
+
+            try {
+                (new SettingsRepository($this->pdo))->save($values);
+            } catch (Throwable $exception) {
+                if ($newImage !== null) {
+                    $storage->delete($newImage['key']);
+                }
+                error_log('Admin site settings save failed: ' . $exception::class);
+                flash('error', 'ذخیرهٔ مشخصات انجام نشد؛ دوباره تلاش کنید.');
+                redirect_to('/admin/settings');
+            }
+            if (($newImage !== null || $removeImage) && $currentImage !== (string) ($values['profile_image'] ?? '')) {
+                $storage->delete($currentImage);
+            }
             flash('success', 'مشخصات سایت ذخیره شد.');
             redirect_to('/admin/settings');
         }

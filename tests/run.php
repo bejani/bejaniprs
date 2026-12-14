@@ -10,6 +10,7 @@ use App\Support\Backup;
 use App\Support\ContentCatalog;
 use App\Support\Slug;
 use App\Support\Storage;
+use App\Support\ProfileImage;
 use App\Support\AparatVideo;
 
 $checks = 0;
@@ -59,8 +60,14 @@ $siteController = (string) file_get_contents(APP_ROOT . '/app/Controllers/SiteCo
 $downloadController = (string) file_get_contents(APP_ROOT . '/app/Controllers/DownloadController.php');
 $application = (string) file_get_contents(APP_ROOT . '/app/Application.php');
 $adminController = (string) file_get_contents(APP_ROOT . '/app/Controllers/AdminController.php');
+$profileImageController = (string) file_get_contents(APP_ROOT . '/app/Controllers/ProfileImageController.php');
+$settingsView = (string) file_get_contents(APP_ROOT . '/app/Views/admin/settings.php');
+$aboutView = (string) file_get_contents(APP_ROOT . '/app/Views/pages/about.php');
 $dashboardView = (string) file_get_contents(APP_ROOT . '/app/Views/admin/dashboard.php');
 $expect(str_contains($application, "'/admin/activity'") && str_contains($activityView, 'IP'), 'admin activity report route and visitor information are present');
+$expect(str_contains($application, "'/profile-image'") && str_contains($profileImageController, 'ProfileImage::isSafeKey'), 'profile image route serves only validated image keys');
+$expect(str_contains($settingsView, 'name="profile_image"') && str_contains($settingsView, 'enctype="multipart/form-data"') && str_contains($adminController, 'ProfileImage::validateUpload'), 'admin profile settings accept and validate image uploads');
+$expect(str_contains($aboutView, "app_url('/profile-image')") && str_contains($settingsView, 'remove_profile_image'), 'public about page shows the uploaded portrait and admin can remove it');
 $expect(str_contains($activityMigration, 'CREATE TABLE IF NOT EXISTS item_activity') && str_contains($activityRepository, 'INSERT INTO item_activity'), 'activity events have a versioned database table and repository');
 $expect(str_contains($siteController, '->record($item, $this->user, \'view\')') && str_contains($downloadController, '->record($item, $this->user, \'download\')'), 'successful item views and authorized download requests are recorded');
 $adminGuardPosition = strpos($application, "if (str_starts_with(\$path, '/admin'))");
@@ -84,6 +91,31 @@ $expect(Storage::mimeMatchesExtension('apk', 'application/zip'), 'APK accepts th
 $expect(Storage::mimeMatchesExtension('ipa', 'application/x-itunes-ipa'), 'IPA accepts its platform-specific MIME type');
 $expect(Storage::mimeMatchesExtension('zip', 'application/x-zip-compressed'), 'ZIP accepts the common Windows compressed MIME type');
 $expect(!Storage::mimeMatchesExtension('png', 'application/zip'), 'ZIP content is not accepted for a PNG extension');
+$profileImageKey = str_repeat('d', 48) . '.png';
+$supabaseProfileImageKey = 'supabase:items/' . str_repeat('e', 48) . '.webp';
+$expect(ProfileImage::isSafeKey($profileImageKey) && ProfileImage::mimeForKey($profileImageKey) === 'image/png', 'local profile image keys are restricted to known image types');
+$expect(ProfileImage::isSafeKey($supabaseProfileImageKey) && ProfileImage::mimeForKey($supabaseProfileImageKey) === 'image/webp', 'Supabase profile image keys use the private storage namespace and known image types');
+$expect(!ProfileImage::isSafeKey(str_repeat('d', 48) . '.apk') && !ProfileImage::isSafeKey('supabase:items/../../avatar.png'), 'profile image keys reject non-image content and traversal');
+$pngTestPath = sys_get_temp_dir() . '/bejaniprs-profile-test-' . bin2hex(random_bytes(5)) . '.png';
+file_put_contents($pngTestPath, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/ZKkAAAAASUVORK5CYII=', true));
+$validProfileImage = false;
+try {
+    ProfileImage::validateUpload(['error' => UPLOAD_ERR_OK, 'name' => 'portrait.png', 'size' => filesize($pngTestPath), 'tmp_name' => $pngTestPath]);
+    $validProfileImage = true;
+} catch (RuntimeException) {
+}
+unlink($pngTestPath);
+$expect($validProfileImage, 'profile image validation accepts a real, correctly typed small PNG');
+$badImagePath = sys_get_temp_dir() . '/bejaniprs-profile-test-' . bin2hex(random_bytes(5)) . '.png';
+file_put_contents($badImagePath, 'not an image');
+$badProfileImageRejected = false;
+try {
+    ProfileImage::validateUpload(['error' => UPLOAD_ERR_OK, 'name' => 'portrait.png', 'size' => filesize($badImagePath), 'tmp_name' => $badImagePath]);
+} catch (RuntimeException) {
+    $badProfileImageRejected = true;
+}
+unlink($badImagePath);
+$expect($badProfileImageRejected, 'profile image validation rejects non-image files renamed as PNG');
 $videoId = 'cz903';
 $expect(AparatVideo::videoIdFromUrl('https://www.aparat.com/v/' . $videoId) === $videoId, 'Aparat video page URLs yield a validated video ID');
 $expect(AparatVideo::videoIdFromUrl('https://aparat.com/v/' . $videoId . '/sample-title?ref=share') === $videoId, 'Aparat share URLs with a title and query are accepted');

@@ -151,6 +151,7 @@ button { color: inherit; }
 .profile-orbit { position: relative; min-height: 300px; display: grid; place-items: center; }
 .profile-monogram { position: relative; z-index: 1; width: 158px; height: 158px; display: grid; place-items: center; border-radius: 48% 52% 40% 60% / 51% 45% 55% 49%; color: white; background: linear-gradient(145deg, #6758e8, #a073e4 64%, #ff806b); box-shadow: 0 22px 45px rgba(88,76,190,.25); font-size: 66px; font-weight: 900; transform: rotate(-8deg); }
 .profile-monogram span { color: var(--lime); }
+.profile-photo { position: relative; z-index: 1; width: 158px; height: 158px; object-fit: cover; border: 5px solid rgba(255,255,255,.9); border-radius: 48% 52% 40% 60% / 51% 45% 55% 49%; box-shadow: 0 22px 45px rgba(88,76,190,.25); transform: rotate(-4deg); }
 .profile-ring { position: absolute; width: 244px; height: 244px; border: 1px solid rgba(103,88,232,.23); border-radius: 50%; }
 .ring-a { transform: rotate(28deg) scaleX(.78); }
 .ring-b { transform: rotate(-34deg) scaleX(.86); border-style: dashed; }
@@ -271,8 +272,8 @@ button { color: inherit; }
 .form-row > div { display: flex; flex-direction: column; gap: 7px; }
 .form-row > .check-label { align-self: center; }
 .admin-form label { margin-top: 4px; }
-.admin-form input[type=file] { width: 100%; min-height: 42px; padding: 8px; border: 1px dashed #cfcbd7; border-radius: 10px; background: #faf9f6; font-size: 11px; }
-.admin-form input[type=file]::file-selector-button { padding: 6px 10px; border: 0; border-radius: 7px; color: white; background: #6758e8; font: inherit; cursor: pointer; }
+.admin-form input[type=file], .settings-form input[type=file] { width: 100%; min-height: 42px; padding: 8px; border: 1px dashed #cfcbd7; border-radius: 10px; background: #faf9f6; font-size: 11px; }
+.admin-form input[type=file]::file-selector-button, .settings-form input[type=file]::file-selector-button { padding: 6px 10px; border: 0; border-radius: 7px; color: white; background: #6758e8; font: inherit; cursor: pointer; }
 .field-note { color: #868494; font-size: 10px; line-height: 1.7; }
 .upload-progress { display: grid; gap: 8px; margin-top: 5px; padding: 13px 14px; border: 1px solid #e4defe; border-radius: 12px; color: #443d73; background: linear-gradient(135deg, #f8f6ff, #fffefa); }
 .upload-progress[hidden] { display: none; }
@@ -320,6 +321,12 @@ button { color: inherit; }
 .settings-panel { max-width: 900px; }
 .settings-form { gap: 11px; }
 .settings-form textarea { min-height: 85px; }
+.settings-photo-control { display: flex; align-items: center; gap: 18px; padding: 16px; border: 1px solid #ece9f4; border-radius: 15px; background: linear-gradient(130deg,#faf9ff,#fffefa); }
+.settings-photo-preview { width: 100px; height: 100px; flex: 0 0 auto; display: grid; place-items: center; overflow: hidden; border: 1px solid #e8e3f2; border-radius: 23px 23px 23px 6px; color: white; background: linear-gradient(145deg,#6758e8,#a073e4 64%,#ff806b); font: 900 36px/1 Arial,sans-serif; }
+.settings-photo-preview img { width: 100%; height: 100%; object-fit: cover; }
+.settings-photo-preview span span { color: var(--lime); }
+.settings-photo-fields { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 7px; }
+.settings-photo-remove { align-self: flex-start; }
 .activity-panel { overflow: hidden; }
 .activity-filters { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto; align-items: end; gap: 12px; padding-bottom: 17px; border-bottom: 1px solid var(--line); }
 .activity-filters label { display: grid; gap: 6px; color: #555469; font-size: 11px; font-weight: 800; }
@@ -412,6 +419,7 @@ button { color: inherit; }
   .page-hero { grid-template-columns: 1fr; gap: 15px; padding-top: 35px; padding-bottom: 40px; }
   .profile-orbit { min-height: 220px; order: 2; }
   .profile-monogram { width: 120px; height: 120px; font-size: 53px; }
+  .profile-photo { width: 120px; height: 120px; }
   .profile-ring { width: 190px; height: 190px; }
   .profile-star { top: 14%; left: 24%; }
   .page-hero-copy h1 { margin: 13px 0; font-size: 39px; }
@@ -465,6 +473,8 @@ button { color: inherit; }
   .form-row > .check-label { justify-self: start; }
   .admin-list-item { align-items: flex-start; }
   .settings-panel { padding: 18px; }
+  .settings-photo-control { align-items: flex-start; gap: 12px; padding: 12px; }
+  .settings-photo-preview { width: 78px; height: 78px; flex-basis: 78px; border-radius: 18px 18px 18px 5px; font-size: 29px; }
 }
 @media (max-width: 380px) {
   .page-shell, .flash-stack { width: calc(100% - 26px); }

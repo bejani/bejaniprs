@@ -12,6 +12,7 @@
     };
 
     forms.forEach((form) => {
+        const saveLabel = form.dataset.uploadSaveLabel || 'ذخیرهٔ آیتم';
         const fileInput = form.querySelector('[data-upload-progress-file]');
         const panel = form.querySelector('[data-upload-progress]');
         const bar = form.querySelector('[data-upload-progress-bar]');
@@ -30,7 +31,7 @@
             panel.dataset.state = 'ready';
             bar.value = 0;
             percentLabel.textContent = '۰٪';
-            status.textContent = 'فایل انتخاب شد؛ برای شروع روی «ذخیرهٔ آیتم» بزنید.';
+            status.textContent = `فایل انتخاب شد؛ برای شروع روی «${saveLabel}» بزنید.`;
             details.textContent = `${selected.name} — ${formatBytes(selected.size)}`;
         });
 

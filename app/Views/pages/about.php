@@ -1,6 +1,6 @@
 <?php $pageTitle = 'دربارهٔ من'; ?>
 <section class="page-hero page-shell">
-    <div class="profile-orbit"><span class="profile-monogram">ب<span>.</span></span><span class="profile-ring ring-a"></span><span class="profile-ring ring-b"></span><span class="profile-star">✳</span></div>
+    <div class="profile-orbit"><?php if (!empty($site['profile_image'])): ?><img class="profile-photo" src="<?= e(app_url('/profile-image')) ?>" alt="عکس <?= e($site['owner_name']) ?>"><?php else: ?><span class="profile-monogram">ب<span>.</span></span><?php endif; ?><span class="profile-ring ring-a"></span><span class="profile-ring ring-b"></span><span class="profile-star" aria-hidden="true">✳</span></div>
     <div class="page-hero-copy"><span class="eyebrow-line"><span class="live-dot"></span><?= e($site['eyebrow']) ?></span><h1>سلام، من <?= e($site['owner_name']) ?> هستم.</h1><p><?= e($site['about']) ?></p>
         <?php if (!empty($site['location'])): ?><p class="profile-meta"><?= e($site['location']) ?></p><?php endif; ?>
         <div class="hero-actions">
