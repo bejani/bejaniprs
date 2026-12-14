@@ -19,7 +19,12 @@ $documentTitle = isset($pageTitle) ? $pageTitle . ' | ' . $site['site_title'] : 
             <span class="brand-mark">b<span>.</span></span>
             <span class="brand-copy"><strong><?= e($site['owner_name']) ?></strong><small>فضای دیجیتال شخصی</small></span>
         </a>
-        <nav class="main-nav" aria-label="ناوبری اصلی"><a href="<?= e(app_url('/apps')) ?>">اپ‌ها و محتوا</a><a href="<?= e(app_url('/about')) ?>">دربارهٔ من</a></nav>
+        <nav class="main-nav" aria-label="ناوبری اصلی">
+            <a href="<?= e(app_url('/apps?kind=content')) ?>">آموزش‌ها و ویدئوها</a>
+            <a href="<?= e(app_url('/apps') . '?' . http_build_query(['kind' => 'content', 'category' => \App\Support\ContentCatalog::ANNOUNCEMENTS_CATEGORY])) ?>">اطلاعیه‌های آموزشی</a>
+            <a href="<?= e(app_url('/apps?kind=app')) ?>">اپلیکیشن‌ها</a>
+            <a href="<?= e(app_url('/about')) ?>">دربارهٔ من</a>
+        </nav>
         <div class="header-actions">
             <?php if ($user): ?>
                 <?php if (($user['role'] ?? '') === 'admin'): ?><a class="admin-shortcut" href="<?= e(app_url('/admin')) ?>">مدیریت</a><?php endif; ?>

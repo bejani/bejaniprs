@@ -102,6 +102,23 @@ button { color: inherit; }
 .intro-strip h2, .section-heading h2 { margin: 13px 0 0; font-size: 31px; line-height: 1.55; letter-spacing: -.04em; }
 .intro-strip h2 span, .about-story h2 span, .catalog-title-row h1 span, .login-card h1 span { color: var(--violet); }
 .intro-strip > p { max-width: 430px; margin: 0; color: var(--muted); font-size: 14px; line-height: 2.1; }
+.pathways-section { padding-top: 6px; padding-bottom: 58px; }
+.pathways-heading { margin-bottom: 19px; }
+.pathway-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
+.pathway-card { --pathway: #604fd4; position: relative; min-height: 246px; display: flex; flex-direction: column; align-items: flex-start; padding: 21px 23px; border: 1px solid color-mix(in srgb, var(--pathway) 19%, var(--line)); border-radius: 21px 21px 21px 7px; color: var(--ink); background: linear-gradient(145deg, white 24%, color-mix(in srgb, var(--pathway) 7%, white)); box-shadow: 0 11px 32px color-mix(in srgb, var(--pathway) 8%, transparent); overflow: hidden; transition: transform .2s ease, box-shadow .2s ease; }
+.pathway-card::after { content: ""; position: absolute; left: -68px; top: -76px; width: 165px; height: 165px; border: 1px solid color-mix(in srgb, var(--pathway) 19%, transparent); border-radius: 48% 52% 58% 42%; transform: rotate(24deg); }
+.pathway-card:hover { transform: translateY(-4px); box-shadow: 0 17px 38px color-mix(in srgb, var(--pathway) 15%, transparent); }
+.pathway-card:focus-visible { outline: 3px solid color-mix(in srgb, var(--pathway) 52%, white); outline-offset: 3px; }
+.pathway-learning { --pathway: #5945d5; }
+.pathway-notices { --pathway: #c94440; }
+.pathway-apps { --pathway: #3d6fbe; }
+.pathway-icon { position: relative; z-index: 1; width: 43px; height: 43px; display: grid; place-items: center; border-radius: 14px 14px 14px 5px; color: white; background: var(--pathway); }
+.pathway-icon .icon { width: 20px; height: 20px; }
+.pathway-kicker { margin-top: 12px; color: var(--pathway); font-size: 10px; font-weight: 800; }
+.pathway-card h3 { margin: 2px 0 0; font-size: 18px; line-height: 1.6; }
+.pathway-card p { max-width: 340px; margin: 5px 0 13px; color: var(--muted); font-size: 11px; line-height: 1.9; }
+.pathway-link { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 7px; margin-top: auto; color: var(--pathway); font-size: 11px; font-weight: 800; }
+.pathway-link .icon { width: 14px; height: 14px; }
 .text-link { display: inline-flex; align-items: center; gap: 8px; color: #5c55bb; font-size: 12px; font-weight: 800; white-space: nowrap; }
 .text-link .icon { width: 15px; }
 .catalog-section { padding-top: 36px; padding-bottom: 85px; }
@@ -363,6 +380,9 @@ button { color: inherit; }
 .footer-privacy { display: block; max-width: 420px; margin-top: 5px; color: #92909c; font-size: 9px; line-height: 1.8; }
 
 @media (max-width: 980px) {
+  .header-inner { gap: 16px; }
+  .main-nav { gap: 16px; }
+  .main-nav a { font-size: 12px; }
   .hero-section { grid-template-columns: minmax(0,1fr) minmax(330px,.88fr); gap: 30px; }
   .hero-art { min-height: 390px; }
   .art-card-main { width: 230px; min-height: 270px; }
@@ -381,7 +401,7 @@ button { color: inherit; }
   .brand-mark { width: 41px; height: 41px; border-radius: 13px 13px 13px 5px; font-size: 23px; }
   .brand-copy strong { font-size: 13px; }
   .brand-copy small { font-size: 10px; }
-  .main-nav { order: 3; width: 100%; justify-content: center; gap: 32px; padding: 2px 0 7px; }
+  .main-nav { order: 3; width: 100%; justify-content: center; flex-wrap: wrap; gap: 5px 17px; padding: 2px 0 7px; }
   .main-nav a { font-size: 12px; }
   .header-actions { margin-inline-start: auto; gap: 7px; }
   .login-link, .admin-shortcut, .user-chip { min-height: 35px; padding: 0 10px; font-size: 11px; }
@@ -405,6 +425,11 @@ button { color: inherit; }
   .intro-strip h2 { font-size: 27px; }
   .intro-strip > p { font-size: 12px; }
   .intro-strip .text-link { grid-column: auto; }
+  .pathways-section { padding-top: 0; padding-bottom: 35px; }
+  .pathways-heading { margin-bottom: 14px; }
+  .pathways-heading h2 { font-size: 22px; }
+  .pathway-grid { grid-template-columns: 1fr; gap: 10px; }
+  .pathway-card { min-height: 220px; padding: 18px 19px; }
   .catalog-section { padding-top: 28px; padding-bottom: 55px; }
   .section-heading { align-items: center; margin-bottom: 18px; }
   .section-heading h2 { font-size: 22px; }

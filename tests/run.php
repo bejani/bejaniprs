@@ -49,6 +49,27 @@ $itemView = (string) file_get_contents(APP_ROOT . '/app/Views/admin/items.php');
 $userView = (string) file_get_contents(APP_ROOT . '/app/Views/admin/users.php');
 $expect(str_contains($itemView, "app_url('/admin/items')") && str_contains($itemView, "app_url('/download/'"), 'item and download links use the base-path helper');
 $expect(str_contains($userView, "app_url('/admin/users')"), 'user edit links use the base-path helper');
+$homeView = (string) file_get_contents(APP_ROOT . '/app/Views/pages/home.php');
+$publicLayout = (string) file_get_contents(APP_ROOT . '/app/Views/layouts/public.php');
+$siteCss = (string) file_get_contents(APP_ROOT . '/public/assets/site.css');
+$expect(str_contains($homeView, 'آموزش‌ها و ویدئوها') && str_contains($homeView, 'اطلاعیه‌های آموزشی')
+    && str_contains($homeView, 'اپلیکیشن‌ها و ابزارها'), 'home page presents the three clear content pathways');
+$expect(str_contains($homeView, "'category' => \\App\\Support\\ContentCatalog::ANNOUNCEMENTS_CATEGORY"), 'announcement home card links to the fixed category filter');
+$expect(str_contains($publicLayout, 'آموزش‌ها و ویدئوها') && str_contains($publicLayout, 'اطلاعیه‌های آموزشی')
+    && str_contains($publicLayout, 'دربارهٔ من') && str_contains($publicLayout, 'ورود خصوصی'), 'public navigation retains learning, announcements, about, and private login');
+$expect(str_contains($siteCss, '.pathway-grid') && str_contains($siteCss, '@media (max-width: 720px)')
+    && str_contains($siteCss, '.main-nav { order: 3; width: 100%; justify-content: center; flex-wrap: wrap;'), 'pathway cards and four-link navigation have responsive mobile styles');
+$items = [];
+$user = null;
+$kindFilter = 'content';
+$categoryFilter = ContentCatalog::ANNOUNCEMENTS_CATEGORY;
+$categories = [ContentCatalog::ANNOUNCEMENTS_CATEGORY];
+ob_start();
+require APP_ROOT . '/app/Views/pages/apps.php';
+$announcementEmptyView = (string) ob_get_clean();
+$expect(str_contains($announcementEmptyView, 'اطلاعیه‌های آموزشی') && str_contains($announcementEmptyView, 'هنوز اطلاعیه‌ای برای نمایش نیست.')
+    && str_contains($announcementEmptyView, 'پاک‌کردن فیلتر'), 'announcement catalog keeps its specific empty state when there are no visible items');
+$expect(!str_contains($announcementEmptyView, 'هنوز موردی برای نمایش نیست.'), 'announcement empty state does not fall back to generic catalog copy');
 $storageSource = (string) file_get_contents(APP_ROOT . '/app/Support/Storage.php');
 $rootHtaccess = (string) file_get_contents(APP_ROOT . '/.htaccess');
 $adminLayout = (string) file_get_contents(APP_ROOT . '/app/Views/layouts/admin.php');

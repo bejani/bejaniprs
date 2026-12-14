@@ -6,6 +6,8 @@ namespace App\Support;
 
 final class ContentCatalog
 {
+    public const ANNOUNCEMENTS_CATEGORY = 'اطلاعیه‌های آموزشی';
+
     /** @param list<array<string, mixed>> $items @return list<string> */
     public static function categoriesForContent(array $items): array
     {

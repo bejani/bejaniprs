@@ -4,10 +4,10 @@
         <h1><?= e($site['headline']) ?></h1>
         <p class="hero-intro"><?= e($site['intro']) ?></p>
         <div class="hero-actions">
-            <a class="button button-primary" href="<?= e(app_url('/apps')) ?>">دیدن قفسهٔ اپ‌ها <?= icon('arrow') ?></a>
-            <a class="button button-quiet" href="<?= e(app_url('/about')) ?>">کمی دربارهٔ من</a>
+            <a class="button button-primary" href="<?= e(app_url('/apps?kind=content')) ?>">رفتن به آموزش‌ها <?= icon('arrow') ?></a>
+            <a class="button button-quiet" href="<?= e(app_url('/apps?kind=app')) ?>">دیدن اپلیکیشن‌ها</a>
         </div>
-        <div class="hero-note"><span class="note-mark">✳</span><span>عمومی برای همه؛ خصوصی فقط برای دعوت‌شده‌ها.</span></div>
+        <div class="hero-note"><span class="note-mark">✳</span><span>آموزش، اطلاعیه و ابزار؛ هر کدام در جای خودش.</span></div>
     </div>
     <div class="hero-art" aria-label="نمایی از فضای دیجیتال شخصی">
         <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
@@ -19,14 +19,39 @@
     </div>
 </section>
 <section class="intro-strip page-shell">
-    <div><span class="section-index">01 / نگاه کوتاه</span><h2>یک قفسه،<br><span>چند جور دسترسی.</span></h2></div>
-    <p>اینجا جای اپ‌ها و محتواهایی است که برای کار واقعی ساخته شده‌اند. چیزهای عمومی را آزادانه ببینید؛ برای بخش خصوصی، صاحب هر محتوا دسترسی شما را جداگانه مشخص می‌کند.</p>
+    <div><span class="section-index">01 / نگاه کوتاه</span><h2>سه مسیر روشن،<br><span>برای سه جور نیاز.</span></h2></div>
+    <p>ویدئوهای آموزشی، اطلاعیه‌ها و نتایج کلاسی، و اپلیکیشن‌ها از هم جدا شده‌اند تا راحت‌تر چیزی را که می‌خواهید پیدا کنید. بعضی موارد عمومی‌اند و بعضی فقط با دسترسی مدیر باز می‌شوند.</p>
     <a class="text-link" href="<?= e(app_url('/about')) ?>">بیشتر دربارهٔ این فضا <?= icon('arrow') ?></a>
+</section>
+<section class="pathways-section page-shell" aria-labelledby="pathways-title">
+    <div class="section-heading pathways-heading">
+        <div><span class="section-index">02 / مسیرهای سایت</span><h2 id="pathways-title">از کجا شروع کنیم؟</h2></div>
+    </div>
+    <div class="pathway-grid">
+        <a class="pathway-card pathway-learning" href="<?= e(app_url('/apps?kind=content')) ?>">
+            <span class="pathway-icon"><?= icon('spark') ?></span><span class="pathway-kicker">یادگیری</span>
+            <h3>آموزش‌ها و ویدئوها</h3>
+            <p>ویدئوهای آپارات و مطالب آموزشی را بر اساس موضوع‌هایی مثل Word و Excel پیدا کنید.</p>
+            <span class="pathway-link">دیدن آموزش‌ها <?= icon('arrow') ?></span>
+        </a>
+        <a class="pathway-card pathway-notices" href="<?= e(app_url('/apps') . '?' . http_build_query(['kind' => 'content', 'category' => \App\Support\ContentCatalog::ANNOUNCEMENTS_CATEGORY])) ?>">
+            <span class="pathway-icon"><?= icon('download') ?></span><span class="pathway-kicker">کلاس و اطلاع‌رسانی</span>
+            <h3>اطلاعیه‌های آموزشی</h3>
+            <p>نتایج، فایل‌های Word و Excel و اطلاعیه‌های مربوط به کلاس‌ها را یک‌جا ببینید.</p>
+            <span class="pathway-link">دیدن اطلاعیه‌ها <?= icon('arrow') ?></span>
+        </a>
+        <a class="pathway-card pathway-apps" href="<?= e(app_url('/apps?kind=app')) ?>">
+            <span class="pathway-icon"><?= icon('grid') ?></span><span class="pathway-kicker">ابزارهای کاربردی</span>
+            <h3>اپلیکیشن‌ها و ابزارها</h3>
+            <p>برنامه‌های ساخته‌شده را پیدا کنید؛ بعضی برای همه و بعضی با دسترسی دعوتی هستند.</p>
+            <span class="pathway-link">دیدن اپلیکیشن‌ها <?= icon('arrow') ?></span>
+        </a>
+    </div>
 </section>
 <section class="catalog-section page-shell">
     <div class="section-heading">
-        <div><span class="section-index">02 / از قفسه</span><h2>چیزهای منتشرشده</h2></div>
-        <a class="text-link" href="<?= e(app_url('/apps')) ?>">همهٔ اپ‌ها و محتوا <?= icon('arrow') ?></a>
+        <div><span class="section-index">03 / تازه‌های سایت</span><h2>تازه‌منتشرشده‌ها</h2></div>
+        <a class="text-link" href="<?= e(app_url('/apps')) ?>">دیدن همهٔ بخش‌ها <?= icon('arrow') ?></a>
     </div>
     <?php if ($items): ?>
         <div class="item-grid">

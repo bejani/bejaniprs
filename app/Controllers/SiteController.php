@@ -29,10 +29,17 @@ final class SiteController extends BaseController
     {
         $visibleItems = (new ItemRepository(Database::connection()))->visibleTo($this->user);
         $categories = ContentCatalog::categoriesForContent($visibleItems);
+        if (!in_array(ContentCatalog::ANNOUNCEMENTS_CATEGORY, $categories, true)) {
+            $categories[] = ContentCatalog::ANNOUNCEMENTS_CATEGORY;
+            sort($categories, SORT_NATURAL | SORT_FLAG_CASE);
+        }
         $requestedKind = is_string($_GET['kind'] ?? null) ? (string) $_GET['kind'] : 'all';
         $kindFilter = in_array($requestedKind, ['all', 'app', 'content'], true) ? $requestedKind : 'all';
         $requestedCategory = is_string($_GET['category'] ?? null) ? trim((string) $_GET['category']) : '';
-        $categoryFilter = in_array($requestedCategory, $categories, true) ? $requestedCategory : '';
+        $categoryFilter = $requestedCategory === ContentCatalog::ANNOUNCEMENTS_CATEGORY
+            || in_array($requestedCategory, $categories, true)
+            ? $requestedCategory
+            : '';
         if ($categoryFilter !== '') {
             $kindFilter = 'content';
         }
