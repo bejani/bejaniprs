@@ -4,7 +4,7 @@
 - برنامهٔ بدون فریم‌ورک PHP 8.3 با `public/` به‌عنوان document root تولیدی؛ `public/index.php` راه‌انداز و `public/router.php` مسیریاب PHP built-in server هستند. برای Laragon یک `index.php` ریشه درخواست‌ها را به برنامه می‌رساند و base path زیرپوشه را برای لینک‌ها حفظ می‌کند؛ `.htaccess` ریشه فقط assetهای عمومی را می‌گشاید و فایل‌های پروژه را مسدود می‌کند.
 - لایه‌های کوچک و جدا برای اتصال PDO، احراز هویت، CSRF، سیاست دسترسی، مخزن داده، ذخیرهٔ فایل، کنترل‌گرها و قالب‌های PHP.
 - MySQL با migrationهای نسخه‌دار و idempotent در `database/migrations/`؛ مهاجرت‌ها جدا از راه‌اندازی سرور اجرا می‌شوند.
-- تنظیمات از environment خوانده می‌شوند؛ `DATABASE_URL` برای MySQL مدیریت‌شده یا `DB_*` برای Docker/local. فایل‌های واقعی در `storage/uploads/` بیرون از `public/` قرار می‌گیرند.
+- تنظیمات از environment خوانده می‌شوند؛ `DATABASE_URL` برای MySQL مدیریت‌شده یا `DB_*` برای Docker/local. فایل‌های واقعی با نام تصادفی در `storage/uploads/` بیرون از `public/` (حالت `FILE_STORAGE=local`) یا bucket خصوصی Supabase قرار می‌گیرند؛ برای InfinityFree حالت local قابل انتخاب است و قواعد `.htaccess` دسترسی مستقیم وب به storage را می‌بندد.
 - عکس پروفایل مدیر با کلید `profile_image` در جدول key-value `site_settings` ذخیره می‌شود؛ فایل JPG/PNG/WebP به همان Storage محلی یا bucket خصوصی Supabase می‌رود و فقط از endpoint عمومی `/profile-image` برای نمایش خوانده می‌شود. این قابلیت migration تازه‌ای لازم ندارد.
 - Docker Compose برای PHP 8.3، Apache و MySQL؛ پوشهٔ فایل بارگذاری‌شده به volume محلی متصل است. برای میزبانی روی فایل‌سیستم ephemeral باید volume پایدار بیرونی تنظیم شود.
 - هیچ ثبت‌نام عمومی وجود ندارد. نخستین مدیر از CLI ساخته می‌شود. مجوز آیتم خصوصی به‌صورت رابطهٔ مستقیم کاربر–آیتم در MySQL بررسی می‌شود.
@@ -15,7 +15,7 @@
 
 ## بکاپ و بازیابی
 - `bin/backup.php` یک فرمان CLI است. در حالت PDO، dump جداول MySQL را می‌سازد؛ با `--database-sql`، dump صادرشده از phpMyAdmin را بسته‌بندی می‌کند و نیازی به اتصال دیتابیس ندارد.
-- `app/Support/Storage.php` فهرست فایل‌های برنامه را از storage محلی یا bucket خصوصی Supabase می‌گیرد و با همان abstraction محتوا را می‌خواند/می‌نویسد. آرشیو فقط objectهای برنامه زیر `items/` را دربرمی‌گیرد.
+- `app/Support/Storage.php` فهرست فایل‌های برنامه را از storage محلی یا bucket خصوصی Supabase می‌گیرد و با همان abstraction محتوا را می‌خواند/می‌نویسد. آرشیو فقط فایل‌های backend انتخاب‌شدهٔ جاری را دربرمی‌گیرد؛ تغییر backend فایل‌های قبلی را جابه‌جا نمی‌کند، پس objectهای Supabase قدیمی در آرشیو local جدید پوشش داده نمی‌شوند مگر جداگانه انتقال/بکاپ شوند.
 - `app/Support/Backup.php` فایل `tar.gz` می‌سازد که `database.sql`، objectها، manifest و checksum محتوا را دارد. اسرار و فایل `.env` عمداً خارج از آرشیو هستند. مسیر پیش‌فرض `storage/backups/` خارج از document root است.
 - `bin/restore.php` ابتدا آرشیو و checksumها را بدون تغییر داده اعتبارسنجی می‌کند. نوشتن objectها نیازمند `--apply` و تأیید تعاملی `RESTORE` است؛ جایگزینی کلیدهای همسان نیازمند `--overwrite` است.
 - SQL در مسیر جداگانه استخراج می‌شود و خودکار اجرا نمی‌شود؛ phpMyAdmin در InfinityFree یا ابزار MySQL محلی آن را وارد می‌کند. این جداسازی از حذف ناخواستهٔ جدول‌های دیتابیس فعال جلوگیری می‌کند.

@@ -14,6 +14,8 @@ final class Storage
         'ipa' => ['application/octet-stream', 'application/zip', 'application/x-zip-compressed', 'application/x-zip', 'application/x-itunes-ipa'],
         'zip' => ['application/zip', 'application/x-zip-compressed', 'application/x-zip', 'application/x-compressed', 'application/octet-stream'],
         'pdf' => ['application/pdf', 'application/octet-stream'],
+        'ppt' => ['application/vnd.ms-powerpoint', 'application/octet-stream'],
+        'pptx' => ['application/vnd.openxmlformats-officedocument.presentationml.presentation', 'application/zip'],
         'png' => ['image/png'],
         'jpg' => ['image/jpeg'],
         'jpeg' => ['image/jpeg'],
@@ -258,9 +260,10 @@ final class Storage
         return $written;
     }
 
+    /** Read a saved Supabase object even when new uploads use local storage. */
     public function readSupabaseObject(string $objectPath): string
     {
-        if ($this->driver() !== 'supabase' || !self::isSafeSupabaseObjectPath($objectPath)) {
+        if (!self::isSafeSupabaseObjectPath($objectPath)) {
             throw new RuntimeException('مسیر فایل Supabase برای نمایش معتبر نیست.');
         }
         return $this->supabaseRequest(

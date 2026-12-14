@@ -48,9 +48,20 @@ $itemView = (string) file_get_contents(APP_ROOT . '/app/Views/admin/items.php');
 $userView = (string) file_get_contents(APP_ROOT . '/app/Views/admin/users.php');
 $expect(str_contains($itemView, "app_url('/admin/items')") && str_contains($itemView, "app_url('/download/'"), 'item and download links use the base-path helper');
 $expect(str_contains($userView, "app_url('/admin/users')"), 'user edit links use the base-path helper');
+$storageSource = (string) file_get_contents(APP_ROOT . '/app/Support/Storage.php');
+$rootHtaccess = (string) file_get_contents(APP_ROOT . '/.htaccess');
 $adminLayout = (string) file_get_contents(APP_ROOT . '/app/Views/layouts/admin.php');
 $uploadScript = (string) file_get_contents(APP_ROOT . '/public/assets/upload-progress.js');
 $expect(str_contains($itemView, 'data-upload-progress-form') && str_contains($itemView, 'data-upload-progress-bar'), 'admin item form includes an accessible upload progress bar');
+$editing = null;
+$items = [];
+$categories = [];
+$csrfToken = 'test-csrf-token';
+ob_start();
+require APP_ROOT . '/app/Views/admin/items.php';
+$renderedAdminItems = (string) ob_get_clean();
+$expect(str_contains($renderedAdminItems, 'accept=".apk,.ipa,.zip,.pdf,.ppt,.pptx')
+    && str_contains($renderedAdminItems, 'فایل قابل‌اشتراک'), 'admin upload form renders the supported attachment formats');
 $expect(str_contains($adminLayout, "app_url('/assets/upload-progress.js')") && str_contains($uploadScript, "request.upload.addEventListener('progress'"), 'admin layout loads the upload progress handler');
 $expect(str_contains($uploadScript, "form.getAttribute('action')") && !str_contains($uploadScript, 'form.action'), 'upload handler avoids submit-button name collision with form.action');
 $activityRepository = (string) file_get_contents(APP_ROOT . '/app/Repositories/ActivityRepository.php');
@@ -90,7 +101,19 @@ $expect((bool) preg_match('/\Aitem-[a-f0-9]{8}\z/', Slug::make('یادداشت �
 $expect(Storage::mimeMatchesExtension('apk', 'application/zip'), 'APK accepts the ZIP MIME reported by common Laragon Fileinfo builds');
 $expect(Storage::mimeMatchesExtension('ipa', 'application/x-itunes-ipa'), 'IPA accepts its platform-specific MIME type');
 $expect(Storage::mimeMatchesExtension('zip', 'application/x-zip-compressed'), 'ZIP accepts the common Windows compressed MIME type');
+$expect(Storage::mimeMatchesExtension('ppt', 'application/vnd.ms-powerpoint'), 'legacy PowerPoint files accept their registered MIME type');
+$expect(Storage::mimeMatchesExtension('pptx', 'application/vnd.openxmlformats-officedocument.presentationml.presentation')
+    && Storage::mimeMatchesExtension('pptx', 'application/zip'), 'PPTX accepts official and common Fileinfo ZIP MIME types');
+$expect(!Storage::mimeMatchesExtension('pptx', 'image/png'), 'PowerPoint extension rejects image content');
 $expect(!Storage::mimeMatchesExtension('png', 'application/zip'), 'ZIP content is not accepted for a PNG extension');
+$readSupabaseStart = strpos($storageSource, 'public function readSupabaseObject(');
+$readSupabaseEnd = $readSupabaseStart === false ? false : strpos($storageSource, 'public function restoreLocalFile(', $readSupabaseStart);
+$readSupabaseMethod = $readSupabaseStart !== false && $readSupabaseEnd !== false
+    ? substr($storageSource, $readSupabaseStart, $readSupabaseEnd - $readSupabaseStart)
+    : '';
+$expect(str_contains($readSupabaseMethod, 'isSafeSupabaseObjectPath($objectPath)') && !str_contains($readSupabaseMethod, '$this->driver()'), 'saved Supabase images remain readable after new uploads switch to local storage');
+$expect(str_contains($rootHtaccess, 'storage') && str_contains($itemView, '.pptx')
+    && str_contains($itemView, 'FILE_STORAGE'), 'admin form supports PPTX and root web rules block direct storage access');
 $profileImageKey = str_repeat('d', 48) . '.png';
 $supabaseProfileImageKey = 'supabase:items/' . str_repeat('e', 48) . '.webp';
 $expect(ProfileImage::isSafeKey($profileImageKey) && ProfileImage::mimeForKey($profileImageKey) === 'image/png', 'local profile image keys are restricted to known image types');
@@ -156,6 +179,20 @@ $expect(str_contains($adminItemsView, 'name="aparat_url"') && str_contains($deta
     && str_contains($renderedVideoPage, 'https://www.aparat.com/video/video/embed/videohash/' . $videoId . '/vt/frame')
     && str_contains($renderedVideoPage, '<iframe'), 'admin accepts Aparat links and content details render a generated player');
 $expect(str_contains($appsView, 'name="category"') && str_contains($appsView, 'catalog-kind-filters'), 'content catalogue exposes kind and category filters');
+$attachmentItem = $videoItem;
+$attachmentItem['id'] = 57;
+$attachmentItem['aparat_video_id'] = null;
+$attachmentItem['file_key'] = str_repeat('f', 48) . '.pptx';
+$attachmentItem['original_name'] = 'presentation.pptx';
+$attachmentItem['file_size'] = 1024;
+$item = $attachmentItem;
+ob_start();
+require APP_ROOT . '/app/Views/pages/item.php';
+$renderedAttachmentPage = (string) ob_get_clean();
+$expect(str_contains($renderedAttachmentPage, 'presentation.pptx') && str_contains($renderedAttachmentPage, '/bejaniprs/download/57'), 'shared content displays its uploaded file through the protected download route');
+$accessCheckPosition = strpos($downloadController, 'AccessPolicy::canView');
+$storageLookupPosition = strpos($downloadController, '$storage->path($fileKey)');
+$expect($accessCheckPosition !== false && $storageLookupPosition !== false && $accessCheckPosition < $storageLookupPosition, 'file access is checked before a local attachment path is read');
 $supabaseKey = 'supabase:items/' . str_repeat('a', 48) . '.apk';
 $expect(Storage::isSupabaseKey($supabaseKey), 'Supabase object keys use the provider prefix and a safe random filename');
 $expect(strlen($supabaseKey) <= 80, 'Supabase object keys fit the existing file_key database column');
