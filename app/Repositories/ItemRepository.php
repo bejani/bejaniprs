@@ -17,7 +17,11 @@ final class ItemRepository
     public function publicItems(int $limit = 9): array
     {
         $limit = max(1, min($limit, 30));
-        $statement = $this->pdo->query("SELECT i.* FROM items i WHERE i.status = 'published' AND i.visibility = 'public' ORDER BY i.featured DESC, i.created_at DESC LIMIT {$limit}");
+        $statement = $this->pdo->query("SELECT i.*,
+            (SELECT COUNT(*) FROM item_activity a WHERE a.item_id = i.id AND a.event_type = 'view') AS view_count
+            FROM items i
+            WHERE i.status = 'published' AND i.visibility = 'public'
+            ORDER BY i.featured DESC, i.created_at DESC LIMIT {$limit}");
         return $statement->fetchAll();
     }
 
@@ -25,10 +29,15 @@ final class ItemRepository
     public function visibleTo(?array $user): array
     {
         if ($user !== null && ($user['role'] ?? '') === 'admin' && !empty($user['is_active'])) {
-            return $this->pdo->query('SELECT i.*, 1 AS is_assigned FROM items i ORDER BY i.updated_at DESC')->fetchAll();
+            return $this->pdo->query("SELECT i.*,
+                (SELECT COUNT(*) FROM item_activity a WHERE a.item_id = i.id AND a.event_type = 'view') AS view_count,
+                1 AS is_assigned
+                FROM items i ORDER BY i.updated_at DESC")->fetchAll();
         }
         $userId = $user !== null ? (int) $user['id'] : 0;
-        $statement = $this->pdo->prepare("SELECT DISTINCT i.*, (a.item_id IS NOT NULL) AS is_assigned
+        $statement = $this->pdo->prepare("SELECT DISTINCT i.*,
+            (SELECT COUNT(*) FROM item_activity v WHERE v.item_id = i.id AND v.event_type = 'view') AS view_count,
+            (a.item_id IS NOT NULL) AS is_assigned
             FROM items i
             LEFT JOIN user_item_access a ON a.item_id = i.id AND a.user_id = :user_id
             WHERE i.status = 'published'
@@ -43,7 +52,12 @@ final class ItemRepository
     {
         $isAdmin = $user !== null && ($user['role'] ?? '') === 'admin' && !empty($user['is_active']);
         $userId = $user !== null ? (int) $user['id'] : 0;
-        $statement = $this->pdo->prepare('SELECT i.*, (a.item_id IS NOT NULL) AS is_assigned FROM items i LEFT JOIN user_item_access a ON a.item_id = i.id AND a.user_id = :user_id WHERE i.slug = :slug LIMIT 1');
+        $statement = $this->pdo->prepare("SELECT i.*,
+            (SELECT COUNT(*) FROM item_activity v WHERE v.item_id = i.id AND v.event_type = 'view') AS view_count,
+            (a.item_id IS NOT NULL) AS is_assigned
+            FROM items i
+            LEFT JOIN user_item_access a ON a.item_id = i.id AND a.user_id = :user_id
+            WHERE i.slug = :slug LIMIT 1");
         $statement->execute(['user_id' => $userId, 'slug' => $slug]);
         $item = $statement->fetch();
         if (!$item) {

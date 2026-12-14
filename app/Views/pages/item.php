@@ -13,7 +13,10 @@ $aparatEmbedUrl = ($item['kind'] ?? '') === 'content'
             <?php if (!empty($item['category'])): ?><span class="eyebrow"><?= e($item['category']) ?></span><?php endif; ?>
             <h1><?= e($item['title']) ?></h1>
             <p class="detail-summary"><?= e($item['summary']) ?></p>
-            <span class="detail-date">به‌روزرسانی <?= e(format_date($item['updated_at'] ?? $item['created_at'] ?? null)) ?></span>
+            <div class="detail-meta">
+                <span class="detail-date">به‌روزرسانی <?= e(format_date($item['updated_at'] ?? $item['created_at'] ?? null)) ?></span>
+                <span class="view-count view-count-detail" aria-label="<?= e(number_format((int) ($item['view_count'] ?? 0))) ?> بازدید"><?= icon('eye') ?> <span><?= e(number_format((int) ($item['view_count'] ?? 0))) ?></span> <span>بازدید</span></span>
+            </div>
         </div>
         <div class="detail-body"><?= nl2br(e($item['body'])) ?></div>
         <?php if ($aparatEmbedUrl !== null): ?>

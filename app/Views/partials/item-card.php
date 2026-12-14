@@ -20,7 +20,10 @@ $kindLabel = ($item['kind'] ?? '') === 'content'
         <p><?= e($item['summary']) ?></p>
     </div>
     <div class="item-card-bottom">
-        <span><?= e($kindLabel) ?> · <?= e(format_date($item['created_at'] ?? null)) ?></span>
+        <div class="item-card-meta">
+            <span><?= e($kindLabel) ?> · <?= e(format_date($item['created_at'] ?? null)) ?></span>
+            <span class="view-count" aria-label="<?= e(number_format((int) ($item['view_count'] ?? 0))) ?> بازدید"><?= icon('eye') ?> <span><?= e(number_format((int) ($item['view_count'] ?? 0))) ?></span> <span>بازدید</span></span>
+        </div>
         <a class="round-arrow" href="<?= e(app_url('/apps/' . rawurlencode((string) $item['slug']))) ?>" aria-label="نمایش <?= e($item['title']) ?>"><?= icon('arrow') ?></a>
     </div>
 </article>

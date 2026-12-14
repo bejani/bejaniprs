@@ -52,6 +52,7 @@ final class SiteController extends BaseController
         }
         try {
             (new ActivityRepository(Database::connection()))->record($item, $this->user, 'view');
+            $item['view_count'] = (int) ($item['view_count'] ?? 0) + 1;
         } catch (Throwable $exception) {
             error_log('Item view activity log failed: ' . $exception::class);
         }

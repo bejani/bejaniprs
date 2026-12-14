@@ -97,7 +97,10 @@ final class AdminController extends BaseController
             $this->notFound();
             return;
         }
-        $items = $this->pdo->query('SELECT i.*, (SELECT COUNT(*) FROM user_item_access a WHERE a.item_id = i.id) AS grant_count FROM items i ORDER BY i.updated_at DESC')->fetchAll();
+        $items = $this->pdo->query("SELECT i.*,
+            (SELECT COUNT(*) FROM user_item_access a WHERE a.item_id = i.id) AS grant_count,
+            (SELECT COUNT(*) FROM item_activity a WHERE a.item_id = i.id AND a.event_type = 'view') AS view_count
+            FROM items i ORDER BY i.updated_at DESC")->fetchAll();
         $categories = $this->pdo->query("SELECT DISTINCT category FROM items WHERE kind = 'content' AND category <> '' ORDER BY category")->fetchAll(PDO::FETCH_COLUMN);
         $this->page('admin/items', ['items' => $items, 'editing' => $editing, 'categories' => $categories], 'admin');
     }

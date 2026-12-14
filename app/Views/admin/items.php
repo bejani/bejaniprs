@@ -30,7 +30,15 @@ $categories = $categories ?? [];
     <section class="admin-panel list-panel">
         <div class="panel-heading"><div><span class="eyebrow">موجودی</span><h2>آیتم‌های ثبت‌شده</h2></div><span class="count-badge"><?= count($items) ?></span></div>
         <?php if ($items): ?><div class="admin-list">
-            <?php foreach ($items as $item): ?><article class="admin-list-item"><div class="admin-list-main"><span class="kind-pill"><?= $item['kind'] === 'content' ? 'محتوا' : 'اپلیکیشن' ?></span><h3><a href="<?= e(app_url('/admin/items')) ?>?id=<?= (int) $item['id'] ?>"><?= e($item['title']) ?></a></h3><p><?= e($item['slug']) ?> · <?= e($item['visibility'] === 'private' ? 'خصوصی' : 'عمومی') ?> · <?= e($item['status'] === 'published' ? 'منتشرشده' : 'پیش‌نویس') ?></p></div><span class="grant-count"><?= (int) $item['grant_count'] ?> دسترسی</span></article><?php endforeach; ?>
+            <?php foreach ($items as $item): ?>
+                <article class="admin-list-item">
+                    <div class="admin-list-main"><span class="kind-pill"><?= $item['kind'] === 'content' ? 'محتوا' : 'اپلیکیشن' ?></span><h3><a href="<?= e(app_url('/admin/items')) ?>?id=<?= (int) $item['id'] ?>"><?= e($item['title']) ?></a></h3><p><?= e($item['slug']) ?> · <?= e($item['visibility'] === 'private' ? 'خصوصی' : 'عمومی') ?> · <?= e($item['status'] === 'published' ? 'منتشرشده' : 'پیش‌نویس') ?></p></div>
+                    <div class="admin-list-metrics">
+                        <span class="view-count" aria-label="<?= e(number_format((int) ($item['view_count'] ?? 0))) ?> بازدید"><?= icon('eye') ?> <span><?= e(number_format((int) ($item['view_count'] ?? 0))) ?></span> <span>بازدید</span></span>
+                        <span class="grant-count"><?= (int) $item['grant_count'] ?> دسترسی</span>
+                    </div>
+                </article>
+            <?php endforeach; ?>
         </div><?php else: ?><div class="admin-empty"><span>✳</span><p>اولین اپ یا محتوایت را از فرم کناری اضافه کن.</p></div><?php endif; ?>
     </section>
 </div>

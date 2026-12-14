@@ -62,15 +62,29 @@ require APP_ROOT . '/app/Views/admin/items.php';
 $renderedAdminItems = (string) ob_get_clean();
 $expect(str_contains($renderedAdminItems, 'accept=".apk,.ipa,.zip,.pdf,.ppt,.pptx')
     && str_contains($renderedAdminItems, 'فایل قابل‌اشتراک'), 'admin upload form renders the supported attachment formats');
+$items = [[
+    'id' => 12, 'kind' => 'app', 'title' => 'ابزار آزمایشی', 'slug' => 'test-tool',
+    'visibility' => 'public', 'status' => 'published', 'grant_count' => 2, 'view_count' => 34,
+]];
+ob_start();
+require APP_ROOT . '/app/Views/admin/items.php';
+$renderedAdminItemsWithViews = (string) ob_get_clean();
+$expect(str_contains($renderedAdminItemsWithViews, 'class="admin-list-metrics"')
+    && str_contains($renderedAdminItemsWithViews, '34') && str_contains($renderedAdminItemsWithViews, 'بازدید'), 'admin item list renders the per-item view count');
 $expect(str_contains($adminLayout, "app_url('/assets/upload-progress.js')") && str_contains($uploadScript, "request.upload.addEventListener('progress'"), 'admin layout loads the upload progress handler');
 $expect(str_contains($uploadScript, "form.getAttribute('action')") && !str_contains($uploadScript, 'form.action'), 'upload handler avoids submit-button name collision with form.action');
 $activityRepository = (string) file_get_contents(APP_ROOT . '/app/Repositories/ActivityRepository.php');
+$itemRepositorySource = (string) file_get_contents(APP_ROOT . '/app/Repositories/ItemRepository.php');
 $activityMigration = (string) file_get_contents(APP_ROOT . '/database/migrations/002_item_activity.sql');
 $activityView = (string) file_get_contents(APP_ROOT . '/app/Views/admin/activity.php');
 $siteController = (string) file_get_contents(APP_ROOT . '/app/Controllers/SiteController.php');
 $downloadController = (string) file_get_contents(APP_ROOT . '/app/Controllers/DownloadController.php');
 $application = (string) file_get_contents(APP_ROOT . '/app/Application.php');
 $adminController = (string) file_get_contents(APP_ROOT . '/app/Controllers/AdminController.php');
+$expect(substr_count($itemRepositorySource, "event_type = 'view'") >= 4
+    && !str_contains($itemRepositorySource, "event_type = 'download'"), 'public, assigned and admin item queries count view events only and default to zero');
+$expect(str_contains($adminController, "event_type = 'view') AS view_count")
+    && str_contains($adminController, 'AS grant_count'), 'admin item query returns view and access counts together');
 $profileImageController = (string) file_get_contents(APP_ROOT . '/app/Controllers/ProfileImageController.php');
 $settingsView = (string) file_get_contents(APP_ROOT . '/app/Views/admin/settings.php');
 $aboutView = (string) file_get_contents(APP_ROOT . '/app/Views/pages/about.php');
@@ -81,6 +95,8 @@ $expect(str_contains($settingsView, 'name="profile_image"') && str_contains($set
 $expect(str_contains($aboutView, "app_url('/profile-image')") && str_contains($settingsView, 'remove_profile_image'), 'public about page shows the uploaded portrait and admin can remove it');
 $expect(str_contains($activityMigration, 'CREATE TABLE IF NOT EXISTS item_activity') && str_contains($activityRepository, 'INSERT INTO item_activity'), 'activity events have a versioned database table and repository');
 $expect(str_contains($siteController, '->record($item, $this->user, \'view\')') && str_contains($downloadController, '->record($item, $this->user, \'download\')'), 'successful item views and authorized download requests are recorded');
+$expect(str_contains($siteController, "\$item['view_count'] = (int) (\$item['view_count'] ?? 0) + 1;")
+    && str_contains($siteController, '->record($item, $this->user, \'view\')'), 'detail page adds the current visit to its count after recording succeeds');
 $adminGuardPosition = strpos($application, "if (str_starts_with(\$path, '/admin'))");
 $databaseBackupRoutePosition = strpos($application, "if (\$path === '/admin/backup/database')");
 $guardedBackupRoute = $adminGuardPosition !== false && $databaseBackupRoutePosition !== false
@@ -169,8 +185,21 @@ $videoItem = [
     'accent' => 'violet', 'visibility' => 'public', 'status' => 'published',
     'category' => 'آموزش', 'summary' => 'توضیح کوتاه', 'updated_at' => null,
     'created_at' => null, 'body' => 'شرح محتوا', 'slug' => 'sample-video',
-    'file_key' => null, 'original_name' => null, 'file_size' => null,
+    'file_key' => null, 'original_name' => null, 'file_size' => null, 'view_count' => 8,
 ];
+$item = $videoItem;
+ob_start();
+require APP_ROOT . '/app/Views/partials/item-card.php';
+$renderedItemCard = (string) ob_get_clean();
+$expect(str_contains($renderedItemCard, 'class="view-count"') && str_contains($renderedItemCard, '8')
+    && str_contains($renderedItemCard, 'بازدید'), 'public item card renders the view count');
+$zeroCountItem = $videoItem;
+unset($zeroCountItem['view_count']);
+$item = $zeroCountItem;
+ob_start();
+require APP_ROOT . '/app/Views/partials/item-card.php';
+$renderedZeroCountCard = (string) ob_get_clean();
+$expect(str_contains($renderedZeroCountCard, 'aria-label="0 بازدید"'), 'public card displays zero views when no count is supplied');
 $item = $videoItem;
 ob_start();
 require APP_ROOT . '/app/Views/pages/item.php';
@@ -178,6 +207,8 @@ $renderedVideoPage = (string) ob_get_clean();
 $expect(str_contains($adminItemsView, 'name="aparat_url"') && str_contains($detailView, 'AparatVideo::embedUrl')
     && str_contains($renderedVideoPage, 'https://www.aparat.com/video/video/embed/videohash/' . $videoId . '/vt/frame')
     && str_contains($renderedVideoPage, '<iframe'), 'admin accepts Aparat links and content details render a generated player');
+$expect(str_contains($renderedVideoPage, 'class="view-count view-count-detail"')
+    && str_contains($renderedVideoPage, '8') && str_contains($renderedVideoPage, 'بازدید'), 'public item details render the view count');
 $expect(str_contains($appsView, 'name="category"') && str_contains($appsView, 'catalog-kind-filters'), 'content catalogue exposes kind and category filters');
 $attachmentItem = $videoItem;
 $attachmentItem['id'] = 57;
