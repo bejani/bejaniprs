@@ -29,6 +29,9 @@ button { color: inherit; }
 .icon { display: inline-block; width: 19px; height: 19px; flex: 0 0 auto; }
 .site-header { position: relative; z-index: 5; border-bottom: 1px solid rgba(23, 23, 45, .07); }
 .header-inner { width: min(1280px, calc(100% - 56px)); min-height: 86px; margin-inline: auto; display: flex; align-items: center; justify-content: space-between; gap: 30px; }
+.header-utility-bar { border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--white) 80%, var(--paper)); }
+.header-utility-inner { width: min(1280px, calc(100% - 56px)); min-height: 52px; margin: 0 auto; display: flex; align-items: center; justify-content: flex-start; direction: ltr; }
+.utility-controls { display: flex; align-items: center; gap: 10px; direction: rtl; }
 .brand { display: inline-flex; align-items: center; gap: 11px; min-width: max-content; }
 .brand-mark { width: 47px; height: 47px; display: grid; place-items: center; border-radius: 15px 15px 15px 6px; color: white; font: 800 26px/1 Arial, sans-serif; letter-spacing: -3px; background: linear-gradient(140deg, #5940dc, #9656eb 58%, #ff765f); box-shadow: 0 8px 20px rgba(103, 72, 238, .3); transform: rotate(-3deg); }
 .brand-mark span { color: var(--lime); }
@@ -408,6 +411,8 @@ button { color: inherit; }
 @media (max-width: 720px) {
   .page-shell, .flash-stack { width: min(100% - 34px, 540px); }
   .header-inner { width: calc(100% - 34px); min-height: 72px; gap: 12px; flex-wrap: wrap; padding: 12px 0; }
+  .header-utility-inner { width: calc(100% - 34px); min-height: 48px; }
+  .utility-controls { gap: 7px; }
   .brand-mark { width: 41px; height: 41px; border-radius: 13px 13px 13px 5px; font-size: 23px; }
   .brand-copy strong { font-size: 13px; }
   .brand-copy small { font-size: 10px; }
@@ -803,6 +808,9 @@ body {
 .theme-toggle:hover { color: #164d59; background: #fff; transform: translateY(-1px); }
 .theme-toggle:focus-visible { outline: 3px solid #d3f0a4; outline-offset: 3px; }
 .theme-toggle-icon { font-size: 17px; line-height: 1; }
+.header-utility-bar .user-chip { min-height: 36px; color: var(--muted); border-color: var(--line); background: var(--white); }
+.header-utility-bar .theme-toggle { min-height: 36px; color: var(--teal-deep); border-color: var(--line); background: var(--white); }
+.header-utility-bar .theme-toggle:hover { color: #164d59; border-color: transparent; background: #fff; }
 .header-actions, .admin-head-actions { gap: 9px; }
 .admin-head-actions .text-link { color: rgba(255,255,255,.95); }
 .button-primary { background: linear-gradient(110deg, var(--teal-deep), var(--violet)); }

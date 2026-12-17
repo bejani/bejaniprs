@@ -28,10 +28,8 @@ $documentTitle = isset($pageTitle) ? $pageTitle . ' | ' . $site['site_title'] : 
             <a href="<?= e(app_url('/about')) ?>">دربارهٔ من</a>
         </nav>
         <div class="header-actions">
-            <button type="button" class="theme-toggle" data-theme-toggle aria-label="فعال‌کردن حالت تاریک" aria-pressed="false"><span class="theme-toggle-icon" data-theme-icon aria-hidden="true">◐</span><span class="theme-toggle-label" data-theme-label>حالت تاریک</span></button>
             <?php if ($user): ?>
                 <?php if (($user['role'] ?? '') === 'admin'): ?><a class="admin-shortcut" href="<?= e(app_url('/admin')) ?>">مدیریت</a><?php endif; ?>
-                <span class="user-chip"><?= icon('user', 'icon') ?><span><?= e($user['display_name']) ?></span></span>
                 <form action="<?= e(app_url('/logout')) ?>" method="post" class="inline-form"><input type="hidden" name="_csrf" value="<?= e($csrfToken) ?>"><button class="icon-button" type="submit" aria-label="خروج"><?= icon('logout') ?></button></form>
             <?php else: ?>
                 <a class="login-link" href="<?= e(app_url('/login')) ?>"><?= icon('lock') ?><span>ورود خصوصی</span></a>
@@ -39,6 +37,14 @@ $documentTitle = isset($pageTitle) ? $pageTitle . ' | ' . $site['site_title'] : 
         </div>
     </div>
 </header>
+<div class="header-utility-bar" aria-label="تنظیمات نمایش و حساب کاربری">
+    <div class="header-utility-inner">
+        <div class="utility-controls">
+            <?php if ($user): ?><span class="user-chip"><?= icon('user', 'icon') ?><span><?= e($user['display_name']) ?></span></span><?php endif; ?>
+            <button type="button" class="theme-toggle" data-theme-toggle aria-label="فعال‌کردن حالت تاریک" aria-pressed="false"><span class="theme-toggle-icon" data-theme-icon aria-hidden="true">◐</span><span class="theme-toggle-label" data-theme-label>حالت تاریک</span></button>
+        </div>
+    </div>
+</div>
 <main id="main-content">
     <div class="flash-stack" aria-live="polite">
         <?php if ($notice): ?><div class="flash flash-success" role="status"><?= e($notice) ?></div><?php endif; ?>
