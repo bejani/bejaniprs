@@ -963,3 +963,53 @@ body {
 :root[data-theme="dark"] .pathway-apps { --pathway: #80c8f0; }
 :root[data-theme="dark"] .button-primary { background: linear-gradient(110deg, #155b63, #5839a8); }
 :root[data-theme="dark"] .button-primary:hover { background: linear-gradient(110deg, #104b55, #4a2f91); }
+
+
+/* User-supplied AI learning reference: navy hero, gold action, neural/code artwork. */
+.hero-section {
+  min-height: 550px;
+  margin-block: 28px 58px;
+  padding: clamp(24px, 4.2vw, 52px);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 30px;
+  color: #f7f7ff;
+  background: #141a3d;
+  box-shadow: 0 24px 75px rgba(11,17,44,.24);
+  overflow: hidden;
+}
+.hero-section .hero-copy { z-index: 1; padding-top: 0; }
+.hero-section .eyebrow-line { color: #ffd05a; }
+.hero-section .live-dot { background: #f8bd43; box-shadow: 0 0 0 4px rgba(248,189,67,.2); }
+.hero-section .hero-copy h1 { color: #fff; }
+.hero-section .hero-intro { color: #c8cde3; }
+.hero-section .button-primary { color: #18203f; background: #f7bd43; box-shadow: 0 10px 22px rgba(247,189,67,.2); }
+.hero-section .button-primary:hover { color: #18203f; background: #ffd05a; box-shadow: 0 12px 27px rgba(247,189,67,.28); }
+.hero-section .button-quiet { min-height: 48px; border: 1px solid #98a2ff; border-radius: 14px; color: #fff; background: transparent; }
+.hero-section .button-quiet:hover { border-color: #f5f7ff; color: #141a3d; background: #f5f7ff; }
+.hero-section .hero-note { color: #b8c1df; }
+.hero-section .note-mark { color: #f7bd43; }
+.hero-section .hero-art {
+  width: 100%;
+  min-height: 420px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,.05);
+  border-radius: 24px;
+  background: #141a3d;
+  overflow: hidden;
+}
+.hero-section .hero-art::before, .hero-section .hero-art::after { display: none; }
+.hero-neural-art { display: block; width: min(100%, 474px); height: auto; object-fit: contain; }
+@media (max-width: 980px) {
+  .hero-section { grid-template-columns: minmax(0,1fr) minmax(310px,.88fr); min-height: 500px; gap: 25px; padding: 34px; }
+  .hero-section .hero-art { min-height: 370px; }
+}
+@media (max-width: 720px) {
+  .hero-section { grid-template-columns: 1fr; min-height: 0; gap: 12px; margin-block: 17px 38px; padding: 26px 20px; border-radius: 23px; }
+  .hero-section .hero-art { width: min(100%, 420px); min-height: 350px; margin-inline: auto; }
+  .hero-neural-art { width: 100%; }
+}
+@media (max-width: 380px) {
+  .hero-section { padding: 22px 16px; }
+  .hero-section .hero-art { min-height: 295px; }
+}

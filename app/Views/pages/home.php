@@ -10,7 +10,7 @@
         <div class="hero-note"><span class="note-mark">✳</span><span>آموزش، اطلاعیه و ابزار؛ هر کدام در جای خودش.</span></div>
     </div>
     <div class="hero-art">
-        <img class="hero-workshop-art" src="<?= e(app_url('/assets/images/hero-workshop.webp')) ?>" width="1500" height="1022" alt="" aria-hidden="true" decoding="async" fetchpriority="high">
+        <img class="hero-neural-art" src="<?= e(app_url('/assets/images/hero-neural-code.webp')) ?>" width="474" height="411" alt="" aria-hidden="true" decoding="async" fetchpriority="high">
     </div>
 </section>
 <section class="intro-strip page-shell">
