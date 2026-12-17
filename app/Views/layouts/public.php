@@ -6,9 +6,10 @@ $documentTitle = isset($pageTitle) ? $pageTitle . ' | ' . $site['site_title'] : 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f7f5f0">
+    <meta name="theme-color" content="#0b8584">
     <meta name="description" content="<?= e($site['intro']) ?>">
     <title><?= e($documentTitle) ?></title>
+    <script src="<?= e(app_url('/assets/theme.js') . '?v=' . filemtime(APP_ROOT . '/public/assets/theme.js')) ?>"></script>
     <link rel="stylesheet" href="<?= e(app_url('/assets/site.css') . '?v=' . filemtime(APP_ROOT . '/public/assets/site.css')) ?>">
 </head>
 <body class="public-site">
@@ -26,6 +27,7 @@ $documentTitle = isset($pageTitle) ? $pageTitle . ' | ' . $site['site_title'] : 
             <a href="<?= e(app_url('/about')) ?>">دربارهٔ من</a>
         </nav>
         <div class="header-actions">
+            <button type="button" class="theme-toggle" data-theme-toggle aria-label="فعال‌کردن حالت تاریک" aria-pressed="false"><span class="theme-toggle-icon" data-theme-icon aria-hidden="true">◐</span><span class="theme-toggle-label" data-theme-label>حالت تاریک</span></button>
             <?php if ($user): ?>
                 <?php if (($user['role'] ?? '') === 'admin'): ?><a class="admin-shortcut" href="<?= e(app_url('/admin')) ?>">مدیریت</a><?php endif; ?>
                 <span class="user-chip"><?= icon('user', 'icon') ?><span><?= e($user['display_name']) ?></span></span>

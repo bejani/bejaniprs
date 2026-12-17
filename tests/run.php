@@ -64,6 +64,11 @@ $expect(str_contains($siteCss, '.main-nav a { font-size: 16px; }')
     && str_contains($siteCss, '.admin-top-nav a, .admin-logout { font-size: 14px; }'), 'public and admin card/menu text is sized for readability');
 $expect(str_contains($publicLayout, 'filemtime(APP_ROOT . \'/public/assets/site.css\')')
     && str_contains((string) file_get_contents(APP_ROOT . '/app/Views/layouts/admin.php'), 'filemtime(APP_ROOT . \'/public/assets/site.css\')'), 'public and admin stylesheets use cache-busting versions');
+$adminLayoutForTheme = (string) file_get_contents(APP_ROOT . '/app/Views/layouts/admin.php');
+$themeScript = (string) file_get_contents(APP_ROOT . '/public/assets/theme.js');
+$expect(str_contains($publicLayout, 'data-theme-toggle') && str_contains($adminLayoutForTheme, 'data-theme-toggle')
+    && str_contains($themeScript, 'localStorage.setItem(storageKey') && str_contains($themeScript, 'root.dataset.theme'), 'light/dark theme switch is available in both headers and persists across pages');
+$expect(str_contains($siteCss, 'linear-gradient(108deg, #087f79') && str_contains($siteCss, ':root[data-theme="dark"]'), 'teal-violet navigation palette and dark surfaces are defined');
 $items = [];
 $user = null;
 $kindFilter = 'content';
