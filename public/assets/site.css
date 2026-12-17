@@ -1013,3 +1013,30 @@ body {
   .hero-section { padding: 22px 16px; }
   .hero-section .hero-art { min-height: 295px; }
 }
+
+
+/* Slightly calmer display typography across public and admin pages. */
+.hero-copy h1, .page-hero h1, .catalog-title-row h1, .login-card h1 { font-size: clamp(37px, 5vw, 64px); }
+.page-hero-copy h1 { font-size: clamp(36px, 4.7vw, 55px); }
+.catalog-title-row h1 { font-size: clamp(36px, 4.8vw, 57px); }
+.detail-head h1 { font-size: clamp(33px, 4.8vw, 51px); }
+.login-card h1 { font-size: 39px; }
+.error-page h1 { font-size: clamp(26px, 3.8vw, 40px); }
+.admin-page-heading h1 { font-size: clamp(25px, 3.6vw, 36px); }
+.intro-strip h2 { font-size: 29px; }
+.section-heading h2 { font-size: 28px; }
+.about-story h2 { font-size: 34px; }
+.about-resume-heading h2 { font-size: 32px; }
+@media (max-width: 720px) {
+  .hero-copy h1 { font-size: clamp(35px, 9vw, 50px); }
+  .page-hero-copy h1 { font-size: 36px; }
+  .catalog-title-row h1 { font-size: 38px; }
+  .detail-head h1 { font-size: 32px; }
+  .login-card h1 { font-size: 32px; }
+  .error-page h1 { font-size: clamp(25px, 7vw, 36px); }
+  .admin-page-heading h1 { font-size: 25px; }
+  .intro-strip h2 { font-size: 25px; }
+  .section-heading h2 { font-size: 21px; }
+  .about-story h2 { font-size: 26px; }
+  .about-resume-heading h2 { font-size: 25px; }
+}
