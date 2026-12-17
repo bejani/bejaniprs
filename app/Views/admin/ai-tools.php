@@ -13,10 +13,13 @@ $linksText = implode("\n", array_map(
 ?>
 <section class="admin-page-heading">
     <div><span class="section-index">مدیریت محتوای آموزشی</span><h1><?= $editing ? 'ویرایش ابزار' : 'راهنمای هوش مصنوعی هنرستان' ?></h1><p>کارت‌ها را اضافه یا ویرایش کنید؛ ابزار غیرفعال در صفحهٔ عمومی نمایش داده نمی‌شود.</p></div>
-    <a class="button button-quiet" href="<?= e(app_url('/ai-tools')) ?>">دیدن صفحهٔ عمومی <?= icon('arrow') ?></a>
+    <div class="ai-tool-page-actions">
+        <a class="button button-primary" href="<?= e(app_url('/admin/ai-tools')) ?>#ai-tool-form">افزودن ابزار جدید</a>
+        <a class="button button-quiet" href="<?= e(app_url('/ai-tools')) ?>">دیدن صفحهٔ عمومی <?= icon('arrow') ?></a>
+    </div>
 </section>
 <div class="admin-content-grid ai-tool-admin-grid">
-    <section class="admin-panel editor-panel">
+    <section id="ai-tool-form" class="admin-panel editor-panel">
         <div class="panel-heading"><div><span class="eyebrow"><?= $editing ? 'ویرایش کارت' : 'کارت تازه' ?></span><h2><?= $editing ? e($form['title']) : 'افزودن ابزار یا راهنما' ?></h2></div><?php if ($editing): ?><a class="tiny-link" href="<?= e(app_url('/admin/ai-tools')) ?>">لغو ویرایش</a><?php endif; ?></div>
         <p class="field-note ai-tool-admin-note">متن‌ها به‌صورت ساده ذخیره می‌شوند و در سایت با امن‌سازی نمایش داده می‌شوند. برای پیوندها، هر خط را به‌شکل «عنوان | https://نشانی» بنویسید؛ پیوند داخلی مثل «جزوه‌ها | /apps?kind=content» هم پذیرفته است.</p>
         <form action="<?= e(app_url('/admin/ai-tools')) ?>" method="post" class="form-stack admin-form">
@@ -47,7 +50,7 @@ $linksText = implode("\n", array_map(
                 <div><label for="sort_order">ترتیب در بخش (عدد کوچک‌تر زودتر نمایش داده می‌شود)</label><input id="sort_order" type="number" name="sort_order" min="0" max="9999" value="<?= (int) ($form['sort_order'] ?? 0) ?>"></div>
             </div>
             <label class="check-label"><input type="checkbox" name="is_active" value="1" <?= !empty($form['is_active']) ? 'checked' : '' ?>> نمایش در صفحهٔ عمومی</label>
-            <div class="form-actions"><button class="button button-primary" type="submit" name="action" value="save">ذخیرهٔ کارت</button></div>
+            <div class="form-actions"><button class="button button-primary" type="submit" name="action" value="save"><?= $editing ? 'ذخیرهٔ تغییرات' : 'افزودن ابزار جدید' ?></button></div>
         </form>
         <?php if ($editing): ?>
             <form action="<?= e(app_url('/admin/ai-tools')) ?>" method="post" class="ai-tool-delete-form" data-confirm-submit="این کارت برای همیشه از فهرست ابزارها حذف شود؟">

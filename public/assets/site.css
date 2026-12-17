@@ -1172,6 +1172,8 @@ body {
 .ai-tool-edit-link { flex: 0 0 auto; }
 .ai-tool-delete-form { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
 .ai-tool-delete-form .button { min-height: 40px; }
+.ai-tool-page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 @media (max-width: 720px) {
   .admin-top-nav { justify-content: flex-start; flex-wrap: wrap; }
+  .ai-tool-page-actions { width: 100%; }
 }

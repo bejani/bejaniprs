@@ -136,6 +136,7 @@ ob_start();
 require APP_ROOT . '/app/Views/admin/ai-tools.php';
 $renderedAiAdmin = (string) ob_get_clean();
 $expect(str_contains($adminAiToolsView, 'name="action" value="delete"')
+    && str_contains($renderedAiAdmin, 'افزودن ابزار جدید') && str_contains($renderedAiAdmin, 'id="ai-tool-form"')
     && str_contains($renderedAiAdmin, 'name="section_key"')
     && str_contains($renderedAiAdmin, 'name="links_text"')
     && str_contains($renderedAiAdmin, 'کارت مدیریت'), 'admin AI tools view provides create/edit/delete fields and lists existing cards');
