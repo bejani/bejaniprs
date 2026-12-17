@@ -55,6 +55,10 @@ final class Application
                 (new SiteController($user))->about();
                 return;
             }
+            if ($path === '/ai-tools' && $method === 'GET') {
+                (new SiteController($user))->aiTools();
+                return;
+            }
             if ($path === '/apps' && $method === 'GET') {
                 (new SiteController($user))->apps();
                 return;

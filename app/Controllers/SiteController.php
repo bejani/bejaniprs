@@ -25,6 +25,13 @@ final class SiteController extends BaseController
         $this->page('pages/about');
     }
 
+    public function aiTools(): void
+    {
+        $this->page('pages/ai-tools', [
+            'pageTitle' => 'معرفی ابزارهای هوش مصنوعی در حوزهٔ هنرستان',
+        ]);
+    }
+
     public function apps(): void
     {
         $visibleItems = (new ItemRepository(Database::connection()))->visibleTo($this->user);

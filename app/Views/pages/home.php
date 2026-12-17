@@ -41,6 +41,12 @@
             <p>برنامه‌های ساخته‌شده را پیدا کنید؛ بعضی برای همه و بعضی با دسترسی دعوتی هستند.</p>
             <span class="pathway-link">دیدن اپلیکیشن‌ها <?= icon('arrow') ?></span>
         </a>
+        <a class="pathway-card pathway-ai" href="<?= e(app_url('/ai-tools')) ?>">
+            <span class="pathway-icon">AI</span><span class="pathway-kicker">ویژهٔ هنرجویان</span>
+            <h3>هوش مصنوعی در هنرستان</h3>
+            <p>ابزارها را با تمرین‌های واقعیِ نرم‌افزار و شبکه یاد بگیرید؛ همراه با راهنمای استفادهٔ امن.</p>
+            <span class="pathway-link">رفتن به راهنما <?= icon('arrow') ?></span>
+        </a>
     </div>
 </section>
 <section class="catalog-section page-shell">

@@ -56,9 +56,10 @@ $expect(str_contains($homeView, 'آموزش‌ها و ویدئوها') && str_co
     && str_contains($homeView, 'اپلیکیشن‌ها و ابزارها'), 'home page presents the three clear content pathways');
 $expect(str_contains($homeView, "'category' => \\App\\Support\\ContentCatalog::ANNOUNCEMENTS_CATEGORY"), 'announcement home card links to the fixed category filter');
 $expect(str_contains($publicLayout, 'آموزش‌ها و ویدئوها') && str_contains($publicLayout, 'اطلاعیه‌های آموزشی')
-    && str_contains($publicLayout, 'دربارهٔ من') && str_contains($publicLayout, 'ورود خصوصی'), 'public navigation retains learning, announcements, about, and private login');
+    && str_contains($publicLayout, 'دربارهٔ من') && str_contains($publicLayout, 'ورود خصوصی')
+    && str_contains($publicLayout, 'راهنمای هوش مصنوعی'), 'public navigation includes learning, AI guide, about, and private login');
 $expect(str_contains($siteCss, '.pathway-grid') && str_contains($siteCss, '@media (max-width: 720px)')
-    && str_contains($siteCss, '.main-nav { order: 3; width: 100%; justify-content: center; flex-wrap: wrap;'), 'pathway cards and four-link navigation have responsive mobile styles');
+    && str_contains($siteCss, '.main-nav { order: 3; width: 100%; justify-content: center; flex-wrap: wrap;'), 'pathway cards and five-link navigation have responsive mobile styles');
 $expect(str_contains($homeView, 'hero-neural-code.webp') && str_contains($homeView, 'alt=""')
     && str_contains($siteCss, '.hero-neural-art') && str_contains($siteCss, '@media (max-width: 720px)'), 'reference-based hero artwork is decorative and has responsive styling');
 $heroArtwork = APP_ROOT . '/public/assets/images/hero-neural-code.webp';
@@ -73,6 +74,15 @@ $themeScript = (string) file_get_contents(APP_ROOT . '/public/assets/theme.js');
 $expect(str_contains($publicLayout, 'data-theme-toggle') && str_contains($adminLayoutForTheme, 'data-theme-toggle')
     && str_contains($themeScript, 'localStorage.setItem(storageKey') && str_contains($themeScript, 'root.dataset.theme'), 'light/dark theme switch is available in both headers and persists across pages');
 $expect(str_contains($siteCss, 'linear-gradient(108deg, #087f79') && str_contains($siteCss, ':root[data-theme="dark"]'), 'teal-violet navigation palette and dark surfaces are defined');
+$aiToolsView = (string) file_get_contents(APP_ROOT . '/app/Views/pages/ai-tools.php');
+$aiToolsApplication = (string) file_get_contents(APP_ROOT . '/app/Application.php');
+$aiToolsRoutes = json_decode((string) file_get_contents(APP_ROOT . '/public/manus-routes.json'), true);
+$expect(str_contains($aiToolsApplication, "\$path === '/ai-tools'")
+    && in_array('/ai-tools', array_column($aiToolsRoutes['routes'] ?? [], 'path'), true), 'AI guide route is wired and present in the route manifest');
+$expect(substr_count($aiToolsView, 'class="ai-tool-card ') === 10
+    && str_contains($aiToolsView, 'فایل‌های سایت فعلاً خودکار به NotebookLM وصل نمی‌شوند')
+    && str_contains($aiToolsView, 'رمزها، IP و پیکربندی شبکه'), 'AI guide covers ten practical entries, explains the NotebookLM limitation and warns against sharing sensitive data');
+$expect(str_contains($homeView, "app_url('/ai-tools')") && str_contains($homeView, 'هوش مصنوعی در هنرستان'), 'home page links to the dedicated AI guide');
 $items = [];
 $user = null;
 $kindFilter = 'content';

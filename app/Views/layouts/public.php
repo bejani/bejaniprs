@@ -24,6 +24,7 @@ $documentTitle = isset($pageTitle) ? $pageTitle . ' | ' . $site['site_title'] : 
             <a href="<?= e(app_url('/apps?kind=content')) ?>">آموزش‌ها و ویدئوها</a>
             <a href="<?= e(app_url('/apps') . '?' . http_build_query(['kind' => 'content', 'category' => \App\Support\ContentCatalog::ANNOUNCEMENTS_CATEGORY])) ?>">اطلاعیه‌های آموزشی</a>
             <a href="<?= e(app_url('/apps?kind=app')) ?>">اپلیکیشن‌ها</a>
+            <a href="<?= e(app_url('/ai-tools')) ?>">راهنمای هوش مصنوعی</a>
             <a href="<?= e(app_url('/about')) ?>">دربارهٔ من</a>
         </nav>
         <div class="header-actions">
