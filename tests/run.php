@@ -59,6 +59,10 @@ $expect(str_contains($publicLayout, 'آموزش‌ها و ویدئوها') && st
     && str_contains($publicLayout, 'دربارهٔ من') && str_contains($publicLayout, 'ورود خصوصی'), 'public navigation retains learning, announcements, about, and private login');
 $expect(str_contains($siteCss, '.pathway-grid') && str_contains($siteCss, '@media (max-width: 720px)')
     && str_contains($siteCss, '.main-nav { order: 3; width: 100%; justify-content: center; flex-wrap: wrap;'), 'pathway cards and four-link navigation have responsive mobile styles');
+$expect(str_contains($homeView, 'hero-workshop.webp') && str_contains($homeView, 'alt=""')
+    && str_contains($siteCss, '.hero-workshop-art') && str_contains($siteCss, 'max-height: 280px;'), 'creative-workshop hero uses decorative artwork with responsive sizing');
+$heroArtwork = APP_ROOT . '/public/assets/images/hero-workshop.webp';
+$expect(is_file($heroArtwork) && filesize($heroArtwork) < 200000, 'creative-workshop hero artwork is present as an optimized public asset');
 $expect(str_contains($siteCss, '.main-nav a { font-size: 16px; }')
     && str_contains($siteCss, '.item-card-copy p { font-size: 14px; }')
     && str_contains($siteCss, '.admin-top-nav a, .admin-logout { font-size: 14px; }'), 'public and admin card/menu text is sized for readability');

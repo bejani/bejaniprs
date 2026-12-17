@@ -9,13 +9,8 @@
         </div>
         <div class="hero-note"><span class="note-mark">✳</span><span>آموزش، اطلاعیه و ابزار؛ هر کدام در جای خودش.</span></div>
     </div>
-    <div class="hero-art" aria-label="نمایی از فضای دیجیتال شخصی">
-        <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
-        <div class="art-card art-card-main"><span class="art-overline">PERSONAL / DIGITAL</span><strong>ابزارها<br>برای زندگیِ<br><em>روزمره.</em></strong><span class="art-scribble">✳</span></div>
-        <div class="art-card art-card-small art-public"><span class="art-dot"></span><span><b>عمومی</b><small>برای همه</small></span><span class="mini-arrow">↙</span></div>
-        <div class="art-card art-card-small art-private"><span class="lock-badge"><?= icon('lock') ?></span><span><b>خصوصی</b><small>فقط با دسترسی</small></span></div>
-        <div class="art-stamp">B<span>.</span><small>STUDIO<br>2026</small></div>
-        <span class="art-spark spark-a">✳</span><span class="art-spark spark-b">✦</span>
+    <div class="hero-art">
+        <img class="hero-workshop-art" src="<?= e(app_url('/assets/images/hero-workshop.webp')) ?>" width="1500" height="1022" alt="" aria-hidden="true" decoding="async" fetchpriority="high">
     </div>
 </section>
 <section class="intro-strip page-shell">
