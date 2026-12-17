@@ -9,7 +9,7 @@ $documentTitle = isset($pageTitle) ? $pageTitle . ' | ' . $site['site_title'] : 
     <meta name="theme-color" content="#f7f5f0">
     <meta name="description" content="<?= e($site['intro']) ?>">
     <title><?= e($documentTitle) ?></title>
-    <link rel="stylesheet" href="<?= e(app_url('/assets/site.css')) ?>">
+    <link rel="stylesheet" href="<?= e(app_url('/assets/site.css') . '?v=' . filemtime(APP_ROOT . '/public/assets/site.css')) ?>">
 </head>
 <body class="public-site">
 <a class="skip-link" href="#main-content">رفتن به محتوا</a>

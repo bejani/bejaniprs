@@ -59,6 +59,11 @@ $expect(str_contains($publicLayout, 'آموزش‌ها و ویدئوها') && st
     && str_contains($publicLayout, 'دربارهٔ من') && str_contains($publicLayout, 'ورود خصوصی'), 'public navigation retains learning, announcements, about, and private login');
 $expect(str_contains($siteCss, '.pathway-grid') && str_contains($siteCss, '@media (max-width: 720px)')
     && str_contains($siteCss, '.main-nav { order: 3; width: 100%; justify-content: center; flex-wrap: wrap;'), 'pathway cards and four-link navigation have responsive mobile styles');
+$expect(str_contains($siteCss, '.main-nav a { font-size: 16px; }')
+    && str_contains($siteCss, '.item-card-copy p { font-size: 14px; }')
+    && str_contains($siteCss, '.admin-top-nav a, .admin-logout { font-size: 14px; }'), 'public and admin card/menu text is sized for readability');
+$expect(str_contains($publicLayout, 'filemtime(APP_ROOT . \'/public/assets/site.css\')')
+    && str_contains((string) file_get_contents(APP_ROOT . '/app/Views/layouts/admin.php'), 'filemtime(APP_ROOT . \'/public/assets/site.css\')'), 'public and admin stylesheets use cache-busting versions');
 $items = [];
 $user = null;
 $kindFilter = 'content';

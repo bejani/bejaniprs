@@ -1,7 +1,7 @@
 <?php $documentTitle = isset($pageTitle) ? $pageTitle . ' | مدیریت' : 'مدیریت | ' . $site['site_title']; ?>
 <!doctype html>
 <html lang="fa" dir="rtl">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f7f5f0"><title><?= e($documentTitle) ?></title><link rel="stylesheet" href="<?= e(app_url('/assets/site.css')) ?>"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f7f5f0"><title><?= e($documentTitle) ?></title><link rel="stylesheet" href="<?= e(app_url('/assets/site.css') . '?v=' . filemtime(APP_ROOT . '/public/assets/site.css')) ?>"></head>
 <body class="admin-site">
 <a class="skip-link" href="#admin-main">رفتن به محتوا</a>
 <header class="admin-header">
