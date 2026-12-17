@@ -6,6 +6,7 @@ define('APP_BASE_PATH', '/bejaniprs');
 require dirname(__DIR__) . '/app/bootstrap.php';
 
 use App\Security\AccessPolicy;
+use App\Repositories\AiToolRepository;
 use App\Support\Backup;
 use App\Support\ContentCatalog;
 use App\Support\Slug;
@@ -77,11 +78,67 @@ $expect(str_contains($siteCss, 'linear-gradient(108deg, #087f79') && str_contain
 $aiToolsView = (string) file_get_contents(APP_ROOT . '/app/Views/pages/ai-tools.php');
 $aiToolsApplication = (string) file_get_contents(APP_ROOT . '/app/Application.php');
 $aiToolsRoutes = json_decode((string) file_get_contents(APP_ROOT . '/public/manus-routes.json'), true);
+$aiToolsMigration = (string) file_get_contents(APP_ROOT . '/database/migrations/006_ai_tools.sql');
+$adminAiToolsView = (string) file_get_contents(APP_ROOT . '/app/Views/admin/ai-tools.php');
 $expect(str_contains($aiToolsApplication, "\$path === '/ai-tools'")
     && in_array('/ai-tools', array_column($aiToolsRoutes['routes'] ?? [], 'path'), true), 'AI guide route is wired and present in the route manifest');
-$expect(substr_count($aiToolsView, 'class="ai-tool-card ') === 10
-    && str_contains($aiToolsView, 'فایل‌های سایت فعلاً خودکار به NotebookLM وصل نمی‌شوند')
-    && str_contains($aiToolsView, 'رمزها، IP و پیکربندی شبکه'), 'AI guide covers ten practical entries, explains the NotebookLM limitation and warns against sharing sensitive data');
+$expect(str_contains($aiToolsMigration, 'CREATE TABLE IF NOT EXISTS ai_tools')
+    && str_contains($aiToolsMigration, 'INSERT IGNORE INTO ai_tools')
+    && str_contains($aiToolsMigration, 'links_json') && str_contains($aiToolsMigration, 'is_active'), 'AI tools migration creates the editable catalog and seeds the existing guide');
+$validAiLinks = AiToolRepository::parseLinksInput("سرویس | https://example.com/\nجزوه | /apps?kind=content");
+$expect(count($validAiLinks) === 2 && $validAiLinks[1]['url'] === '/apps?kind=content', 'AI tool links accept HTTPS and internal site paths');
+$unsafeAiLinkRejected = false;
+try {
+    AiToolRepository::parseLinksInput('دستکاری | javascript:alert(1)');
+} catch (InvalidArgumentException) {
+    $unsafeAiLinkRejected = true;
+}
+$expect($unsafeAiLinkRejected, 'AI tool links reject script URLs');
+$adminAiRoute = in_array('/admin/ai-tools', array_column($aiToolsRoutes['routes'] ?? [], 'path'), true);
+$adminAiRouteGuarded = strpos($aiToolsApplication, "if (str_starts_with(\$path, '/admin'))") < strpos($aiToolsApplication, "if (\$path === '/admin/ai-tools')");
+$expect($adminAiRoute && $adminAiRouteGuarded
+    && str_contains($adminLayoutForTheme, "app_url('/admin/ai-tools')")
+    && str_contains((string) file_get_contents(APP_ROOT . '/app/Controllers/AdminController.php'), 'public function aiTools(string $method): void'), 'AI tools admin route is registered inside the manager guard and linked in admin navigation');
+$toolsBySection = [
+    'shared' => [[
+        'section_key' => 'shared', 'category' => 'آزمایشی', 'title' => 'ابزار <script>alert(1)</script>',
+        'description' => 'توضیح آزمایشی', 'tip_label' => 'تمرین', 'tip' => 'گام اول', 'note_label' => '',
+        'note' => '', 'details' => '', 'prompt_heading' => '', 'prompt_hint' => '', 'prompt' => '',
+        'links' => [['label' => 'سرویس', 'url' => 'https://example.com/']], 'accent' => 'violet',
+    ]],
+    'software' => [],
+    'network' => [[
+        'section_key' => 'network', 'category' => 'پرامپت', 'title' => 'مربی شبکه', 'description' => 'راهنمای تمرین',
+        'tip_label' => '', 'tip' => '', 'note_label' => '', 'note' => '', 'details' => "مورد نخست\nمورد دوم",
+        'prompt_heading' => 'پرامپت نمونه', 'prompt_hint' => 'دادهٔ ساختگی', 'prompt' => 'فقط در آزمایشگاه تمرین کن.',
+        'links' => [], 'accent' => 'blue',
+    ]],
+];
+ob_start();
+require APP_ROOT . '/app/Views/pages/ai-tools.php';
+$renderedAiGuide = (string) ob_get_clean();
+$expect(substr_count($renderedAiGuide, 'class="ai-tool-card ') === 2
+    && str_contains($renderedAiGuide, '&lt;script&gt;alert(1)&lt;/script&gt;')
+    && !str_contains($renderedAiGuide, '<script>alert(1)</script>')
+    && !str_contains($renderedAiGuide, 'قیمت') && !str_contains($renderedAiGuide, 'رایگان')
+    && str_contains($renderedAiGuide, 'مورد نخست') && str_contains($renderedAiGuide, 'فقط در آزمایشگاه تمرین کن.'), 'public AI guide renders managed sections, tips, lists and prompts as escaped text');
+$tools = [[
+    'id' => 7, 'section_key' => 'shared', 'category' => 'آزمایشی', 'title' => 'کارت مدیریت',
+    'description' => 'متن', 'tip_label' => '', 'tip' => '', 'note_label' => '', 'note' => '', 'details' => '',
+    'prompt_heading' => '', 'prompt_hint' => '', 'prompt' => '', 'links' => [], 'accent' => 'violet',
+    'sort_order' => 10, 'is_active' => 1,
+]];
+$editing = null;
+$sectionLabels = AiToolRepository::SECTION_LABELS;
+$accents = AiToolRepository::ACCENTS;
+$csrfToken = 'test-csrf-token';
+ob_start();
+require APP_ROOT . '/app/Views/admin/ai-tools.php';
+$renderedAiAdmin = (string) ob_get_clean();
+$expect(str_contains($adminAiToolsView, 'name="action" value="delete"')
+    && str_contains($renderedAiAdmin, 'name="section_key"')
+    && str_contains($renderedAiAdmin, 'name="links_text"')
+    && str_contains($renderedAiAdmin, 'کارت مدیریت'), 'admin AI tools view provides create/edit/delete fields and lists existing cards');
 $expect(str_contains($homeView, "app_url('/ai-tools')") && str_contains($homeView, 'هوش مصنوعی در هنرستان'), 'home page links to the dedicated AI guide');
 $items = [];
 $user = null;

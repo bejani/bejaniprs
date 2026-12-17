@@ -1166,3 +1166,12 @@ body {
 }
 
 .ai-network-grid .ai-tool-card { align-self: start; }
+
+.ai-tool-admin-note { margin: 0 0 8px; }
+.ai-tool-admin-item { gap: 10px; }
+.ai-tool-edit-link { flex: 0 0 auto; }
+.ai-tool-delete-form { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.ai-tool-delete-form .button { min-height: 40px; }
+@media (max-width: 720px) {
+  .admin-top-nav { justify-content: flex-start; flex-wrap: wrap; }
+}

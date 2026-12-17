@@ -66,7 +66,7 @@ php -S 127.0.0.1:8080 -t public public/router.php
 
 ### ارتقای پایگاه‌داده
 
-در Laragon پوشهٔ پروژه را در Terminal باز کنید و `php bin/migrate.php` اجرا کنید؛ migration جدید `004_aparat_video_content.sql` ستون Aparat را اضافه می‌کند. در InfinityFree، از phpMyAdmin و زبانهٔ **SQL** استفاده کنید. اگر migration قبلی `003_youtube_video_content.sql` قبلاً اجرا شده است، فقط دو دستور Aparat زیر را یک بار اجرا کنید:
+در Laragon پوشهٔ پروژه را در Terminal باز کنید و `php bin/migrate.php` اجرا کنید؛ migrationهای جدید را خودکار و به‌ترتیب اعمال می‌کند. در InfinityFree، از phpMyAdmin و زبانهٔ **SQL** استفاده کنید. اگر migration قبلی `003_youtube_video_content.sql` قبلاً اجرا شده است، برای تبدیل ویدئوها به Aparat فقط دو دستور زیر را یک بار اجرا کنید:
 
 ```sql
 ALTER TABLE items ADD COLUMN aparat_video_id VARCHAR(64) NULL AFTER youtube_video_id;
@@ -81,6 +81,16 @@ INSERT IGNORE INTO schema_migrations (version) VALUES ('003_youtube_video_conten
 ```
 
 ستون YouTube حذف نمی‌شود تا ارتقا داده‌های قبلی را تخریب نکند، اما نسخهٔ جدید سایت از آن استفاده نمی‌کند. برای محتواهای ویدئویی قبلی، آیتم را در پنل ویرایش و لینک ویدئوی Aparat را وارد کنید. دسته‌بندی همچنان از ستون موجود `items.category` استفاده می‌کند و migration جداگانه‌ای ندارد.
+
+### مدیریت راهنمای ابزارهای هوش مصنوعی
+
+برای Laragon، `php bin/migrate.php` جدول `ai_tools` را می‌سازد و ده کارت فعلی را به‌عنوان دادهٔ اولیه وارد می‌کند. در InfinityFree، محتوای کامل فایل `database/migrations/006_ai_tools.sql` را در زبانهٔ **SQL** phpMyAdmin اجرا کنید و سپس این نسخه را ثبت کنید تا اجرای بعدی migration آن را دوباره نشمارد:
+
+```sql
+INSERT IGNORE INTO schema_migrations (version) VALUES ('006_ai_tools.sql');
+```
+
+پس از migration، در پنل مدیریت پیوند **ابزارهای هوش مصنوعی** را باز کنید. ابزار تازه را به بخش مشترک، نرم‌افزار یا شبکه بیفزایید؛ متن‌ها plain text هستند. برای لینک‌ها هر خط را به‌شکل `عنوان | https://نشانی` بنویسید؛ مسیر داخلی مانند `/apps?kind=content` نیز مجاز است. کارت غیرفعال از صفحهٔ عمومی پنهان می‌شود و حذف دائمی پس از تأیید انجام می‌گیرد.
 
 تنظیمات خود ویدئو در آپارات باید اجازهٔ نمایش در وب‌سایت‌های دیگر را بدهد. خصوصی‌بودن صفحهٔ سایت به‌تنهایی تنظیمات دسترسی ویدئو در آپارات را تغییر نمی‌دهد.
 

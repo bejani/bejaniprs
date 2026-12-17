@@ -6,6 +6,7 @@ namespace App\Controllers;
 
 use App\Database;
 use App\Repositories\ActivityRepository;
+use App\Repositories\AiToolRepository;
 use App\Repositories\CommentRepository;
 use App\Repositories\ItemRepository;
 use App\Security\Csrf;
@@ -29,6 +30,7 @@ final class SiteController extends BaseController
     {
         $this->page('pages/ai-tools', [
             'pageTitle' => 'معرفی ابزارهای هوش مصنوعی در حوزهٔ هنرستان',
+            'toolsBySection' => (new AiToolRepository(Database::connection()))->activeGroupedBySection(),
         ]);
     }
 

@@ -6,6 +6,7 @@ namespace App\Controllers;
 
 use App\Database;
 use App\Repositories\ActivityRepository;
+use App\Repositories\AiToolRepository;
 use App\Repositories\CommentRepository;
 use App\Repositories\ItemRepository;
 use App\Repositories\SettingsRepository;
@@ -105,6 +106,109 @@ final class AdminController extends BaseController
             FROM items i ORDER BY i.updated_at DESC")->fetchAll();
         $categories = $this->pdo->query("SELECT DISTINCT category FROM items WHERE kind = 'content' AND category <> '' ORDER BY category")->fetchAll(PDO::FETCH_COLUMN);
         $this->page('admin/items', ['items' => $items, 'editing' => $editing, 'categories' => $categories], 'admin');
+    }
+
+    public function aiTools(string $method): void
+    {
+        if ($method === 'POST') {
+            $this->saveAiTool();
+            return;
+        }
+        if ($method !== 'GET') {
+            $this->methodNotAllowed();
+            return;
+        }
+
+        $rawId = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
+        $id = $rawId !== false && $rawId !== null && $rawId > 0 ? (int) $rawId : 0;
+        $repository = new AiToolRepository($this->pdo);
+        $editing = $id > 0 ? $repository->findById($id) : null;
+        if ($id > 0 && $editing === null) {
+            $this->notFound();
+            return;
+        }
+        $this->page('admin/ai-tools', [
+            'tools' => $repository->all(),
+            'editing' => $editing,
+            'sectionLabels' => AiToolRepository::SECTION_LABELS,
+            'accents' => AiToolRepository::ACCENTS,
+        ], 'admin');
+    }
+
+    private function saveAiTool(): void
+    {
+        if (!Csrf::valid($_POST['_csrf'] ?? null)) {
+            flash('error', 'درخواست معتبر نیست؛ صفحه را دوباره بارگذاری کنید.');
+            redirect_to('/admin/ai-tools');
+        }
+
+        $rawId = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
+        $id = $rawId !== false && $rawId !== null && $rawId > 0 ? (int) $rawId : 0;
+        $redirectPath = $id > 0 ? '/admin/ai-tools?id=' . $id : '/admin/ai-tools';
+        $repository = new AiToolRepository($this->pdo);
+        $action = is_string($_POST['action'] ?? null) ? $_POST['action'] : 'save';
+
+        if ($action === 'delete') {
+            if ($id < 1 || !$repository->delete($id)) {
+                flash('error', 'ابزار پیدا نشد یا قبلاً حذف شده است.');
+                redirect_to('/admin/ai-tools');
+            }
+            flash('success', 'ابزار از راهنمای عمومی حذف شد.');
+            redirect_to('/admin/ai-tools');
+        }
+
+        $read = static fn (string $key): string => is_string($_POST[$key] ?? null) ? trim($_POST[$key]) : '';
+        $tool = [
+            'id' => $id,
+            'section_key' => $read('section_key'),
+            'category' => $read('category'),
+            'title' => $read('title'),
+            'description' => $read('description'),
+            'tip_label' => $read('tip_label'),
+            'tip' => $read('tip'),
+            'note_label' => $read('note_label'),
+            'note' => $read('note'),
+            'details' => $read('details'),
+            'prompt_heading' => $read('prompt_heading'),
+            'prompt_hint' => $read('prompt_hint'),
+            'prompt' => $read('prompt'),
+            'accent' => $read('accent'),
+            'is_active' => isset($_POST['is_active']) ? 1 : 0,
+        ];
+        $order = filter_var($_POST['sort_order'] ?? '0', FILTER_VALIDATE_INT);
+        $tool['sort_order'] = $order !== false && $order !== null && $order >= 0 && $order <= 9999 ? $order : -1;
+        $lengths = [
+            'category' => 120, 'title' => 180, 'description' => 6000,
+            'tip_label' => 80, 'tip' => 3000, 'note_label' => 80, 'note' => 3000,
+            'details' => 6000, 'prompt_heading' => 160, 'prompt_hint' => 240, 'prompt' => 20000,
+        ];
+        foreach ($lengths as $field => $maximum) {
+            if (mb_strlen($tool[$field], 'UTF-8') > $maximum) {
+                flash('error', 'یکی از فیلدها از حد مجاز طولانی‌تر است.');
+                redirect_to($redirectPath);
+            }
+        }
+        if (!array_key_exists($tool['section_key'], AiToolRepository::SECTION_LABELS)
+            || !in_array($tool['accent'], AiToolRepository::ACCENTS, true)
+            || $tool['category'] === '' || $tool['title'] === '' || $tool['description'] === ''
+            || $tool['sort_order'] < 0) {
+            flash('error', 'گروه، عنوان، توضیح، رنگ و ترتیب نمایش را بررسی کنید.');
+            redirect_to($redirectPath);
+        }
+        try {
+            $tool['links'] = AiToolRepository::parseLinksInput($read('links_text'));
+            $savedId = $repository->save($tool);
+        } catch (\InvalidArgumentException $exception) {
+            flash('error', $exception->getMessage());
+            redirect_to($redirectPath);
+        } catch (Throwable $exception) {
+            error_log('Admin AI tool save failed: ' . $exception::class);
+            flash('error', 'ذخیرهٔ ابزار انجام نشد؛ ورودی‌ها را بررسی و دوباره تلاش کنید.');
+            redirect_to($redirectPath);
+        }
+
+        flash('success', $id > 0 ? 'تغییرات ابزار ذخیره شد.' : 'ابزار تازه به فهرست مدیریت اضافه شد.');
+        redirect_to('/admin/ai-tools?id=' . $savedId);
     }
 
     public function activity(string $method): void
