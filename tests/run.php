@@ -294,6 +294,13 @@ $expect(Storage::mimeMatchesExtension('xlsx', 'application/vnd.openxmlformats-of
 $expect(!Storage::mimeMatchesExtension('xlsx', 'image/png') && !Storage::mimeMatchesExtension('xls', 'image/png'), 'Excel extensions reject unrelated image content');
 $expect(!Storage::mimeMatchesExtension('pptx', 'image/png'), 'PowerPoint extension rejects image content');
 $expect(!Storage::mimeMatchesExtension('png', 'application/zip'), 'ZIP content is not accepted for a PNG extension');
+$legacySupabaseObject = 'items/' . str_repeat('a', 48) . '.pdf';
+$expect(Storage::normalizeSupabaseKey($legacySupabaseObject) === 'supabase:' . $legacySupabaseObject,
+    'legacy raw Supabase object paths are normalized before download');
+$expect(Storage::normalizeSupabaseKey('supabase:' . $legacySupabaseObject) === 'supabase:' . $legacySupabaseObject,
+    'current Supabase keys remain unchanged during normalization');
+$expect(Storage::normalizeSupabaseKey(str_repeat('b', 48) . '.pdf') === null,
+    'local storage keys are not misclassified as Supabase objects');
 $readSupabaseStart = strpos($storageSource, 'public function readSupabaseObject(');
 $readSupabaseEnd = $readSupabaseStart === false ? false : strpos($storageSource, 'public function restoreLocalFile(', $readSupabaseStart);
 $readSupabaseMethod = $readSupabaseStart !== false && $readSupabaseEnd !== false

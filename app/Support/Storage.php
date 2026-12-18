@@ -54,6 +54,22 @@ final class Storage
         return (bool) preg_match(self::SUPABASE_KEY_PATTERN, $key);
     }
 
+    /**
+     * Normalize both the current database format and the legacy raw object path.
+     * Older uploads may have stored `items/<key>` without the `supabase:` prefix.
+     */
+    public static function normalizeSupabaseKey(string $key): ?string
+    {
+        $key = trim($key);
+        if (self::isSupabaseKey($key)) {
+            return $key;
+        }
+        if (self::isSafeSupabaseObjectPath($key)) {
+            return self::SUPABASE_PREFIX . $key;
+        }
+        return null;
+    }
+
     public static function isLocalKey(string $key): bool
     {
         return (bool) preg_match(self::LOCAL_KEY_PATTERN, $key);

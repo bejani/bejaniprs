@@ -34,9 +34,10 @@ final class DownloadController extends BaseController
 
         $storage = new Storage();
         $fileKey = (string) $item['file_key'];
-        if (Storage::isSupabaseKey($fileKey)) {
+        $supabaseKey = Storage::normalizeSupabaseKey($fileKey);
+        if ($supabaseKey !== null) {
             try {
-                $url = $storage->createSignedDownloadUrl($fileKey, (string) ($item['original_name'] ?: 'download'));
+                $url = $storage->createSignedDownloadUrl($supabaseKey, (string) ($item['original_name'] ?: 'download'));
             } catch (Throwable $exception) {
                 error_log('Cloud download signing failed: ' . $exception::class);
                 render_view('errors/unavailable', ['message' => 'فضای دریافت فایل موقتاً در دسترس نیست.'], 'public', 503);
