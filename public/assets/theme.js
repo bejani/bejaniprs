@@ -51,9 +51,35 @@
     });
   };
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', bindThemeControls, { once: true });
-  } else {
+  const bindAdminSidebar = () => {
+    const sidebar = document.querySelector('[data-admin-menu-toggle]');
+    const panel = document.getElementById('admin-sidebar');
+    const closeTargets = document.querySelectorAll('[data-admin-menu-close]');
+    if (!sidebar || !panel) return;
+
+    const setOpen = (open) => {
+      panel.classList.toggle('is-open', open);
+      document.querySelector('.admin-sidebar-backdrop')?.classList.toggle('is-visible', open);
+      document.body.classList.toggle('admin-menu-open', open);
+      sidebar.setAttribute('aria-expanded', String(open));
+    };
+
+    sidebar.addEventListener('click', () => setOpen(true));
+    closeTargets.forEach((target) => target.addEventListener('click', () => setOpen(false)));
+    panel.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setOpen(false)));
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') setOpen(false);
+    });
+  };
+
+  const boot = () => {
     bindThemeControls();
+    bindAdminSidebar();
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot, { once: true });
+  } else {
+    boot();
   }
 })();
