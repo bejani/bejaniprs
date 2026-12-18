@@ -241,6 +241,7 @@ button { color: inherit; }
 .form-stack label, .form-stack legend { color: #44445b; font-size: 12px; font-weight: 800; }
 .form-stack input:not([type=checkbox]):not([type=file]), .form-stack textarea, .form-stack select { width: 100%; min-height: 46px; padding: 10px 13px; border: 1px solid #dfdce0; border-radius: 11px; outline: 0; color: var(--ink); background: #fff; font-size: 13px; transition: border-color .18s, box-shadow .18s; }
 .form-stack textarea { resize: vertical; line-height: 1.9; }
+.comment-honeypot { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; white-space: nowrap !important; clip-path: inset(50%) !important; }
 .form-stack input:focus, .form-stack textarea:focus, .form-stack select:focus { border-color: #8276e8; box-shadow: 0 0 0 3px rgba(103,88,232,.12); }
 .login-back { margin-top: 18px; }
 .error-page { min-height: 62vh; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding-top: 70px; padding-bottom: 80px; }

@@ -352,14 +352,16 @@ $adminCommentsSource = (string) file_get_contents(APP_ROOT . '/app/Views/admin/c
 $expect(str_contains($commentMigration, 'CREATE TABLE IF NOT EXISTS item_comments')
     && str_contains($commentMigration, "DEFAULT 'pending'")
     && str_contains($commentMigration, 'idx_item_comments_public'), 'comments migration creates pending-by-default rows with a public lookup index');
-$expect(str_contains($commentRepositorySource, "status = 'approved'")
-    && str_contains($commentRepositorySource, "WHERE id = :id AND status = 'pending'")
-    && str_contains($commentRepositorySource, "VALUES (:item_id, :user_id, :author_name, :body, 'pending')")
-    && str_contains($commentRepositorySource, 'PUBLIC_PAGE_SIZE = 20'), 'repository exposes only approved comments, moderates pending comments, and bounds public pages');
-$expect(str_contains($commentControllerSource, 'Csrf::valid($_POST[\'_csrf\'] ?? null)')
-    && str_contains($commentControllerSource, '$this->user === null')
-    && str_contains($commentControllerSource, 'findVisibleBySlug($slug, $this->user)')
-    && str_contains($commentControllerSource, "!== 'content'"), 'comment submission requires login, CSRF and access to a content item');
+    $expect(str_contains($commentRepositorySource, "status = 'approved'")
+        && str_contains($commentRepositorySource, "WHERE id = :id AND status = 'pending'")
+        && str_contains($commentRepositorySource, "VALUES (:item_id, :user_id, :author_name, :body, 'pending')")
+        && str_contains($commentRepositorySource, 'create(int $itemId, ?int $userId')
+        && str_contains($commentRepositorySource, 'PUBLIC_PAGE_SIZE = 20'), 'repository exposes only approved comments, moderates pending comments, and bounds public pages');
+    $expect(str_contains($commentControllerSource, 'Csrf::valid($_POST[\'_csrf\'] ?? null)')
+        && str_contains($commentControllerSource, '$_SESSION[\'_last_comment_submission\']')
+        && str_contains($commentControllerSource, '$_POST[\'author_name\']')
+        && str_contains($commentControllerSource, 'findVisibleBySlug($slug, $this->user)')
+        && str_contains($commentControllerSource, "!== 'content'"), 'comment submission supports guests with CSRF, throttling and access to a content item');
 $expect(str_contains($application, "'/admin/comments'")
     && str_contains($adminController, 'public function comments(string $method): void')
     && str_contains($adminLayout, "app_url('/admin/comments')"), 'moderation page is routed behind the admin guard and linked in admin navigation');
@@ -401,8 +403,9 @@ $expect(str_contains($adminItemsView, 'name="aparat_url"') && str_contains($deta
     && str_contains($renderedVideoPage, '<iframe'), 'admin accepts Aparat links and content details render a generated player');
 $expect(str_contains($renderedVideoPage, 'class="view-count view-count-detail"')
     && str_contains($renderedVideoPage, '8') && str_contains($renderedVideoPage, 'بازدید'), 'public item details render the view count');
-$expect(str_contains($renderedVideoPage, 'id="comments"')
-    && str_contains($renderedVideoPage, 'ورود برای نوشتن دیدگاه'), 'content detail invites guests to sign in before commenting');
+    $expect(str_contains($renderedVideoPage, 'id="comments"')
+    && str_contains($renderedVideoPage, 'name="author_name"')
+    && str_contains($renderedVideoPage, 'همهٔ بازدیدکنندگان'), 'content detail renders a public guest comment form');
 $user = ['id' => 4, 'username' => 'member', 'display_name' => 'عضو آزمایشی', 'role' => 'member', 'is_active' => 1];
 $comments = [[
     'id' => 91,

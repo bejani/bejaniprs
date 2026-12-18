@@ -64,15 +64,25 @@ $commentPages = max(1, (int) ($commentPages ?? 1));
                     <p>دیدگاه پس از بررسی و تأیید مدیر برای کاربران مجاز نمایش داده می‌شود.</p>
                     <form action="<?= e(app_url('/apps/' . $item['slug'] . '/comments')) ?>" method="post" class="form-stack comment-form">
                         <input type="hidden" name="_csrf" value="<?= e($csrfToken) ?>">
+                        <input type="text" name="website" value="" tabindex="-1" autocomplete="off" aria-hidden="true" class="comment-honeypot">
                         <label for="comment-body">متن دیدگاه</label>
                         <textarea id="comment-body" name="body" rows="5" maxlength="2000" required aria-describedby="comment-help"></textarea>
                         <small id="comment-help" class="field-note">حداکثر ۲۰۰۰ نویسه؛ از درج اطلاعات حساس خودداری کنید.</small>
                         <button class="button button-primary" type="submit">ارسال برای بررسی</button>
                     </form>
                 <?php else: ?>
-                    <h3>می‌خواهید دیدگاهی بنویسید؟</h3>
-                    <p>ارسال دیدگاه برای اعضای واردشده فعال است و دیدگاه‌ها پس از تأیید مدیر نمایش داده می‌شوند.</p>
-                    <a class="button button-primary" href="<?= e(app_url('/login')) ?>">ورود برای نوشتن دیدگاه</a>
+                    <h3>دیدگاه خود را بنویسید</h3>
+                    <p>همهٔ بازدیدکنندگان می‌توانند نظر بدهند. دیدگاه‌ها پس از بررسی و تأیید مدیر نمایش داده می‌شوند.</p>
+                    <form action="<?= e(app_url('/apps/' . $item['slug'] . '/comments')) ?>" method="post" class="form-stack comment-form">
+                        <input type="hidden" name="_csrf" value="<?= e($csrfToken) ?>">
+                        <input type="text" name="website" value="" tabindex="-1" autocomplete="off" aria-hidden="true" class="comment-honeypot">
+                        <label for="comment-author-name">نام نمایشی</label>
+                        <input id="comment-author-name" type="text" name="author_name" maxlength="120" required autocomplete="name" placeholder="مثلاً مریم رضایی">
+                        <label for="comment-body">متن دیدگاه</label>
+                        <textarea id="comment-body" name="body" rows="5" maxlength="2000" required aria-describedby="comment-help"></textarea>
+                        <small id="comment-help" class="field-note">حداکثر ۲۰۰۰ نویسه؛ از درج اطلاعات حساس خودداری کنید.</small>
+                        <button class="button button-primary" type="submit">ارسال برای بررسی</button>
+                    </form>
                 <?php endif; ?>
             </div>
         </section>

@@ -40,7 +40,7 @@ final class CommentRepository
         ];
     }
 
-    public function create(int $itemId, int $userId, string $authorName, string $body): void
+    public function create(int $itemId, ?int $userId, string $authorName, string $body): void
     {
         $statement = $this->pdo->prepare("INSERT INTO item_comments
             (item_id, user_id, author_name_snapshot, body, status)

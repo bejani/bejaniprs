@@ -99,12 +99,20 @@ final class SiteController extends BaseController
             return;
         }
         $detailPath = '/apps/' . $slug;
-        if ($this->user === null) {
-            flash('error', 'برای ثبت دیدگاه ابتدا با حساب کاربری خود وارد شوید.');
-            redirect_to('/login');
-        }
         if (!Csrf::valid($_POST['_csrf'] ?? null)) {
             flash('error', 'نشست فرم معتبر نیست؛ دوباره تلاش کنید.');
+            redirect_to($detailPath . '#comments');
+        }
+
+        // Invisible to real visitors; rejects the simplest automated submissions.
+        if (trim((string) ($_POST['website'] ?? '')) !== '') {
+            flash('success', 'دیدگاه شما ثبت شد و پس از تأیید مدیر نمایش داده می‌شود.');
+            redirect_to($detailPath . '#comments');
+        }
+
+        $lastSubmission = $_SESSION['_last_comment_submission'] ?? 0;
+        if (is_numeric($lastSubmission) && (int) $lastSubmission > time() - 30) {
+            flash('error', 'لطفاً برای ارسال دیدگاه بعدی کمی صبر کنید.');
             redirect_to($detailPath . '#comments');
         }
 
@@ -121,15 +129,22 @@ final class SiteController extends BaseController
             redirect_to($detailPath . '#comments');
         }
 
-        $displayName = trim((string) ($this->user['display_name'] ?? $this->user['username'] ?? 'کاربر'));
+        $displayName = $this->user !== null
+            ? trim((string) ($this->user['display_name'] ?? $this->user['username'] ?? 'کاربر'))
+            : (is_string($_POST['author_name'] ?? null) ? trim($_POST['author_name']) : '');
+        if ($this->user === null && ($displayName === '' || mb_strlen($displayName, 'UTF-8') > 120)) {
+            flash('error', 'نام نمایشی را وارد کنید؛ حداکثر طول آن ۱۲۰ نویسه است.');
+            redirect_to($detailPath . '#comments');
+        }
         $authorName = mb_substr($displayName !== '' ? $displayName : 'کاربر', 0, 120, 'UTF-8');
         try {
             (new CommentRepository($pdo))->create(
                 (int) $item['id'],
-                (int) $this->user['id'],
+                $this->user !== null ? (int) $this->user['id'] : null,
                 $authorName,
                 $body,
             );
+            $_SESSION['_last_comment_submission'] = time();
             flash('success', 'دیدگاه شما ثبت شد و پس از تأیید مدیر نمایش داده می‌شود.');
         } catch (Throwable $exception) {
             error_log('Item comment submission failed: ' . $exception::class);
