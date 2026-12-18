@@ -8,6 +8,7 @@ use App\Database;
 use App\Repositories\ActivityRepository;
 use App\Repositories\AiToolRepository;
 use App\Repositories\CommentRepository;
+use App\Repositories\ContactMessageRepository;
 use App\Repositories\ItemRepository;
 use App\Repositories\SettingsRepository;
 use App\Repositories\UserRepository;
@@ -307,6 +308,53 @@ final class AdminController extends BaseController
         } else {
             flash('error', 'دیدگاه در انتظار بررسی پیدا نشد؛ شاید قبلاً بررسی شده باشد.');
         }
+        redirect_to($redirectPath);
+    }
+
+    public function contact(string $method): void
+    {
+        if ($method === 'POST') {
+            $this->updateContactMessage();
+            return;
+        }
+        if ($method !== 'GET') {
+            $this->methodNotAllowed();
+            return;
+        }
+        $status = is_string($_GET['status'] ?? null) ? $_GET['status'] : 'pending';
+        $status = in_array($status, ['pending', 'read', 'rejected', 'all'], true) ? $status : 'pending';
+        $requestedPage = filter_var($_GET['page'] ?? null, FILTER_VALIDATE_INT);
+        $page = $requestedPage !== false && $requestedPage !== null && $requestedPage > 0 ? (int) $requestedPage : 1;
+        $listing = (new ContactMessageRepository($this->pdo))->latestForAdmin($status, $page);
+        $this->page('admin/contact', array_merge($listing, ['statusFilter' => $status]), 'admin');
+    }
+
+    private function updateContactMessage(): void
+    {
+        $statusFilter = is_string($_POST['return_status'] ?? null) ? $_POST['return_status'] : 'pending';
+        $statusFilter = in_array($statusFilter, ['pending', 'read', 'rejected', 'all'], true) ? $statusFilter : 'pending';
+        $redirectPath = '/admin/contact?status=' . rawurlencode($statusFilter);
+        if (!Csrf::valid($_POST['_csrf'] ?? null)) {
+            flash('error', 'درخواست معتبر نیست؛ صفحه را دوباره بارگذاری کنید.');
+            redirect_to($redirectPath);
+        }
+        $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
+        $action = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
+        $status = match ($action) {
+            'read' => 'read',
+            'reject' => 'rejected',
+            default => '',
+        };
+        if ($id === false || $id === null || $id < 1 || $status === '') {
+            flash('error', 'عملیات یا شناسهٔ پیام معتبر نیست.');
+            redirect_to($redirectPath);
+        }
+        $changed = (new ContactMessageRepository($this->pdo))->updateStatus(
+            (int) $id,
+            (int) ($this->user['id'] ?? 0),
+            $status,
+        );
+        flash($changed ? 'success' : 'error', $changed ? 'وضعیت پیام به‌روزرسانی شد.' : 'پیام در انتظار بررسی پیدا نشد.');
         redirect_to($redirectPath);
     }
 

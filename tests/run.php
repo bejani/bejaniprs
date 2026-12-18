@@ -357,11 +357,24 @@ $expect(str_contains($commentMigration, 'CREATE TABLE IF NOT EXISTS item_comment
         && str_contains($commentRepositorySource, "VALUES (:item_id, :user_id, :author_name, :body, 'pending')")
         && str_contains($commentRepositorySource, 'create(int $itemId, ?int $userId')
         && str_contains($commentRepositorySource, 'PUBLIC_PAGE_SIZE = 20'), 'repository exposes only approved comments, moderates pending comments, and bounds public pages');
-    $expect(str_contains($commentControllerSource, 'Csrf::valid($_POST[\'_csrf\'] ?? null)')
+$expect(str_contains($commentControllerSource, 'Csrf::valid($_POST[\'_csrf\'] ?? null)')
         && str_contains($commentControllerSource, '$_SESSION[\'_last_comment_submission\']')
         && str_contains($commentControllerSource, '$_POST[\'author_name\']')
         && str_contains($commentControllerSource, 'findVisibleBySlug($slug, $this->user)')
         && str_contains($commentControllerSource, "!== 'content'"), 'comment submission supports guests with CSRF, throttling and access to a content item');
+$contactMigration = (string) file_get_contents(APP_ROOT . '/database/migrations/007_contact_messages.sql');
+$contactRepositorySource = (string) file_get_contents(APP_ROOT . '/app/Repositories/ContactMessageRepository.php');
+$contactViewSource = (string) file_get_contents(APP_ROOT . '/app/Views/pages/contact.php');
+$adminContactViewSource = (string) file_get_contents(APP_ROOT . '/app/Views/admin/contact.php');
+$expect(str_contains($contactMigration, 'CREATE TABLE IF NOT EXISTS contact_messages')
+    && str_contains($contactMigration, "DEFAULT 'pending'")
+    && str_contains($contactMigration, 'idx_contact_messages_status')
+    && str_contains($contactRepositorySource, 'updateStatus'), 'contact messages have a pending schema and admin status workflow');
+$expect(str_contains($application, "\$path === '/contact'")
+    && str_contains($contactViewSource, 'name="author_name"')
+    && str_contains($contactViewSource, 'name="email"')
+    && str_contains($adminContactViewSource, 'name="action" value="read"')
+    && str_contains($adminLayout, "app_url('/admin/contact')"), 'public contact form and manager inbox are wired');
 $expect(str_contains($application, "'/admin/comments'")
     && str_contains($adminController, 'public function comments(string $method): void')
     && str_contains($adminLayout, "app_url('/admin/comments')"), 'moderation page is routed behind the admin guard and linked in admin navigation');

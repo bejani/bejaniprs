@@ -26,6 +26,7 @@ $documentTitle = isset($pageTitle) ? $pageTitle . ' | ' . $site['site_title'] : 
             <a href="<?= e(app_url('/apps?kind=app')) ?>">اپلیکیشن‌ها</a>
             <a href="<?= e(app_url('/ai-tools')) ?>">راهنمای هوش مصنوعی</a>
             <a href="<?= e(app_url('/about')) ?>">دربارهٔ من</a>
+            <a href="<?= e(app_url('/contact')) ?>">ارتباط با مدیر</a>
         </nav>
         <div class="header-actions">
             <?php if ($user): ?>

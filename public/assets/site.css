@@ -582,6 +582,25 @@ button { color: inherit; }
 .comment-form label { color: #44445b; font-size: 11px; font-weight: 800; }
 .comment-form textarea { min-height: 110px; resize: vertical; }
 .comment-form .button { align-self: flex-start; margin-top: 3px; }
+.contact-wrap { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(28px, 7vw, 92px); align-items: start; min-height: 650px; padding-top: 72px; padding-bottom: 95px; }
+.contact-intro { padding-top: 35px; }
+.contact-intro h1 { margin: 20px 0 18px; font-size: clamp(38px, 5vw, 62px); line-height: 1.45; letter-spacing: -.05em; }
+.contact-intro h1 span { color: var(--violet); }
+.contact-intro > p { max-width: 500px; color: var(--muted); font-size: 15px; line-height: 2.2; }
+.contact-email-note a { color: var(--violet); font-weight: 800; }
+.contact-form-card { padding: clamp(24px, 5vw, 42px); border: 1px solid #e2def4; border-radius: 24px 24px 24px 7px; background: linear-gradient(145deg, #fff, #f8f6ff); box-shadow: var(--shadow); }
+.contact-form-card h2 { margin: 7px 0 20px; font-size: 26px; }
+.field-optional { color: var(--muted); font-size: .85em; font-weight: 500; }
+.contact-message-list { display: grid; gap: 12px; }
+.contact-message-item { padding: 17px; border: 1px solid #efede8; border-radius: 14px 14px 14px 5px; background: linear-gradient(135deg,#fff,#fcfbf8); }
+.contact-message-head { display: flex; justify-content: space-between; gap: 15px; color: #858393; font-size: 10px; }
+.contact-message-head > div { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 10px; }
+.contact-message-head strong { color: #444258; font-size: 13px; }
+.contact-message-head a { color: #5d52bd; }
+.contact-message-head small { width: 100%; }
+.contact-message-head time { white-space: nowrap; }
+.contact-message-body { margin-top: 12px; padding: 12px 13px; border-radius: 10px; color: #4d4b5d; background: #f8f7f3; font-size: 12px; line-height: 2; overflow-wrap: anywhere; }
+.comment-status-read { color: #35653a; background: #e9f5e5; }
 .moderation-panel { overflow: hidden; }
 .moderation-filters { display: flex; align-items: end; gap: 10px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
 .moderation-filters label { display: grid; gap: 6px; color: #555469; font-size: 11px; font-weight: 800; }
@@ -612,6 +631,10 @@ button { color: inherit; }
   .moderation-filters select { width: 100%; }
   .moderation-actions { align-items: stretch; flex-direction: column; }
   .moderation-actions form, .moderation-actions .button { width: 100%; }
+  .contact-wrap { display: block; min-height: 0; padding-top: 38px; }
+  .contact-intro { padding-top: 0; }
+  .contact-form-card { margin-top: 28px; padding: 20px; }
+  .contact-message-head { align-items: flex-start; flex-direction: column; }
 }
 
 
@@ -865,6 +888,8 @@ body {
 :root[data-theme="dark"] .comments-section,
 :root[data-theme="dark"] .public-comment,
 :root[data-theme="dark"] .comment-form-panel,
+:root[data-theme="dark"] .contact-form-card,
+:root[data-theme="dark"] .contact-message-item,
 :root[data-theme="dark"] .moderation-card,
 :root[data-theme="dark"] .admin-info-card,
 :root[data-theme="dark"] .admin-panel,
@@ -895,6 +920,7 @@ body {
 :root[data-theme="dark"] .upload-progress,
 :root[data-theme="dark"] .comment-form-panel,
 :root[data-theme="dark"] .moderation-body,
+:root[data-theme="dark"] .contact-message-body,
 :root[data-theme="dark"] .comments-empty,
 :root[data-theme="dark"] .empty-state,
 :root[data-theme="dark"] .activity-privacy-note,

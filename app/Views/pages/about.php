@@ -5,6 +5,7 @@
         <?php if (!empty($site['location'])): ?><p class="profile-meta"><?= e($site['location']) ?></p><?php endif; ?>
         <div class="hero-actions">
             <a class="button button-primary" href="<?= e(app_url('/apps')) ?>">رفتن به قفسهٔ اپ‌ها <?= icon('arrow') ?></a>
+            <a class="button button-outline" href="<?= e(app_url('/contact')) ?>">ارتباط با مدیر سایت</a>
             <?php if (!empty($site['email'])): ?><a class="button button-quiet" href="mailto:<?= e($site['email']) ?>">ارسال پیام</a><?php endif; ?>
         </div>
     </div>

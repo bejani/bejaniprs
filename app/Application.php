@@ -55,6 +55,10 @@ final class Application
                 (new SiteController($user))->about();
                 return;
             }
+            if ($path === '/contact') {
+                (new SiteController($user))->contact($method);
+                return;
+            }
             if ($path === '/ai-tools' && $method === 'GET') {
                 (new SiteController($user))->aiTools();
                 return;
@@ -111,6 +115,10 @@ final class Application
                 }
                 if ($path === '/admin/comments') {
                     $admin->comments($method);
+                    return;
+                }
+                if ($path === '/admin/contact') {
+                    $admin->contact($method);
                     return;
                 }
                 if ($path === '/admin/settings') {

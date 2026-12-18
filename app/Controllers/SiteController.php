@@ -8,6 +8,7 @@ use App\Database;
 use App\Repositories\ActivityRepository;
 use App\Repositories\AiToolRepository;
 use App\Repositories\CommentRepository;
+use App\Repositories\ContactMessageRepository;
 use App\Repositories\ItemRepository;
 use App\Security\Csrf;
 use App\Support\ContentCatalog;
@@ -24,6 +25,60 @@ final class SiteController extends BaseController
     public function about(): void
     {
         $this->page('pages/about');
+    }
+
+    public function contact(string $method): void
+    {
+        if ($method === 'GET') {
+            $this->page('pages/contact');
+            return;
+        }
+        if ($method !== 'POST') {
+            $this->methodNotAllowed();
+            return;
+        }
+        if (!Csrf::valid($_POST['_csrf'] ?? null)) {
+            flash('error', 'نشست فرم معتبر نیست؛ دوباره تلاش کنید.');
+            redirect_to('/contact#contact-form');
+        }
+        if (trim((string) ($_POST['website'] ?? '')) !== '') {
+            flash('success', 'پیام شما دریافت شد و پس از بررسی پیگیری می‌شود.');
+            redirect_to('/contact#contact-form');
+        }
+        $lastSubmission = $_SESSION['_last_contact_submission'] ?? 0;
+        if (is_numeric($lastSubmission) && (int) $lastSubmission > time() - 30) {
+            flash('error', 'لطفاً برای ارسال پیام بعدی کمی صبر کنید.');
+            redirect_to('/contact#contact-form');
+        }
+        $name = is_string($_POST['author_name'] ?? null) ? trim($_POST['author_name']) : '';
+        $email = is_string($_POST['email'] ?? null) ? trim($_POST['email']) : '';
+        $body = is_string($_POST['body'] ?? null) ? trim($_POST['body']) : '';
+        if ($name === '' || mb_strlen($name, 'UTF-8') > 120) {
+            flash('error', 'نام را وارد کنید؛ حداکثر طول آن ۱۲۰ نویسه است.');
+            redirect_to('/contact#contact-form');
+        }
+        if ($email !== '' && (mb_strlen($email, 'UTF-8') > 190 || filter_var($email, FILTER_VALIDATE_EMAIL) === false)) {
+            flash('error', 'نشانی ایمیل معتبر نیست.');
+            redirect_to('/contact#contact-form');
+        }
+        if ($body === '' || mb_strlen($body, 'UTF-8') > 3000) {
+            flash('error', 'متن پیام را وارد کنید؛ حداکثر طول آن ۳۰۰۰ نویسه است.');
+            redirect_to('/contact#contact-form');
+        }
+        try {
+            (new ContactMessageRepository(Database::connection()))->create(
+                $this->user !== null ? (int) $this->user['id'] : null,
+                mb_substr($name, 0, 120, 'UTF-8'),
+                $email !== '' ? $email : null,
+                $body,
+            );
+            $_SESSION['_last_contact_submission'] = time();
+            flash('success', 'پیام شما دریافت شد و پس از بررسی پیگیری می‌شود.');
+        } catch (Throwable $exception) {
+            error_log('Contact message submission failed: ' . $exception::class);
+            flash('error', 'ارسال پیام انجام نشد؛ لطفاً دوباره تلاش کنید.');
+        }
+        redirect_to('/contact#contact-form');
     }
 
     public function aiTools(): void
