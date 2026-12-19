@@ -397,6 +397,11 @@ final class AdminController extends BaseController
         $visibility = in_array($_POST['visibility'] ?? '', ['public', 'private'], true) ? (string) $_POST['visibility'] : 'public';
         $status = in_array($_POST['status'] ?? '', ['draft', 'published'], true) ? (string) $_POST['status'] : 'draft';
         $accent = in_array($_POST['accent'] ?? '', ['violet', 'coral', 'lime', 'blue', 'teal', 'orange', 'pink', 'emerald', 'amber', 'slate'], true) ? (string) $_POST['accent'] : 'violet';
+        $cardBadge = trim((string) ($_POST['card_badge'] ?? ''));
+        if (mb_strlen($cardBadge) > 40) {
+            flash('error', 'نشان کارت نباید بیشتر از ۴۰ نویسه باشد.');
+            redirect_to($id ? '/admin/items?id=' . $id : '/admin/items');
+        }
         $slug = Slug::make((string) ($_POST['slug'] ?? ''));
         $category = trim((string) ($_POST['category'] ?? ''));
         if (mb_strlen($category) > 80) {
@@ -435,18 +440,18 @@ final class AdminController extends BaseController
 
         try {
             if ($id > 0) {
-                $statement = $this->pdo->prepare('UPDATE items SET kind=:kind,title=:title,slug=:slug,summary=:summary,body=:body,category=:category,aparat_video_id=:aparat_video_id,accent=:accent,visibility=:visibility,status=:status,featured=:featured,file_key=:file_key,original_name=:original_name,mime_type=:mime_type,file_size=:file_size WHERE id=:id');
+                $statement = $this->pdo->prepare('UPDATE items SET kind=:kind,title=:title,slug=:slug,summary=:summary,body=:body,category=:category,aparat_video_id=:aparat_video_id,accent=:accent,card_badge=:card_badge,visibility=:visibility,status=:status,featured=:featured,file_key=:file_key,original_name=:original_name,mime_type=:mime_type,file_size=:file_size WHERE id=:id');
                 $statement->execute([
                     'kind' => $kind, 'title' => $title, 'slug' => $slug, 'summary' => $summary, 'body' => $body,
-                    'category' => $category, 'aparat_video_id' => $aparatVideoId, 'accent' => $accent, 'visibility' => $visibility, 'status' => $status,
+                    'category' => $category, 'aparat_video_id' => $aparatVideoId, 'accent' => $accent, 'card_badge' => $cardBadge !== '' ? $cardBadge : null, 'visibility' => $visibility, 'status' => $status,
                     'featured' => isset($_POST['featured']) ? 1 : 0, 'file_key' => $fileKey,
                     'original_name' => $originalName, 'mime_type' => $mime, 'file_size' => $fileSize, 'id' => $id,
                 ]);
             } else {
-                $statement = $this->pdo->prepare('INSERT INTO items (kind,title,slug,summary,body,category,aparat_video_id,accent,visibility,status,featured,file_key,original_name,mime_type,file_size) VALUES (:kind,:title,:slug,:summary,:body,:category,:aparat_video_id,:accent,:visibility,:status,:featured,:file_key,:original_name,:mime_type,:file_size)');
+                $statement = $this->pdo->prepare('INSERT INTO items (kind,title,slug,summary,body,category,aparat_video_id,accent,card_badge,visibility,status,featured,file_key,original_name,mime_type,file_size) VALUES (:kind,:title,:slug,:summary,:body,:category,:aparat_video_id,:accent,:card_badge,:visibility,:status,:featured,:file_key,:original_name,:mime_type,:file_size)');
                 $statement->execute([
                     'kind' => $kind, 'title' => $title, 'slug' => $slug, 'summary' => $summary, 'body' => $body,
-                    'category' => $category, 'aparat_video_id' => $aparatVideoId, 'accent' => $accent, 'visibility' => $visibility, 'status' => $status,
+                    'category' => $category, 'aparat_video_id' => $aparatVideoId, 'accent' => $accent, 'card_badge' => $cardBadge !== '' ? $cardBadge : null, 'visibility' => $visibility, 'status' => $status,
                     'featured' => isset($_POST['featured']) ? 1 : 0, 'file_key' => $fileKey,
                     'original_name' => $originalName, 'mime_type' => $mime, 'file_size' => $fileSize,
                 ]);

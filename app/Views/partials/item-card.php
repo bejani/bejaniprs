@@ -1,5 +1,7 @@
 <?php
 $accent = in_array($item['accent'] ?? '', ['violet', 'coral', 'lime', 'blue', 'teal', 'orange', 'pink', 'emerald', 'amber', 'slate'], true) ? $item['accent'] : 'violet';
+$cardBadge = trim((string) ($item['card_badge'] ?? ''));
+$cardBadge = $cardBadge !== '' ? $cardBadge : (($item['kind'] ?? '') === 'content' ? 'ن.' : 'ب.');
 $isPrivate = ($item['visibility'] ?? '') === 'private';
 $kindLabel = ($item['kind'] ?? '') === 'content'
     ? (!empty($item['aparat_video_id']) ? 'ویدئو' : 'محتوا')
@@ -13,7 +15,7 @@ $kindLabel = ($item['kind'] ?? '') === 'content'
             <?= $isPrivate ? 'خصوصی' : 'عمومی' ?>
         </span>
     </div>
-    <div class="item-glyph" aria-hidden="true"><?= ($item['kind'] ?? '') === 'content' ? 'ن.' : 'ب.' ?></div>
+    <div class="item-glyph" aria-hidden="true"><?= e($cardBadge) ?></div>
     <div class="item-card-copy">
         <?php if (!empty($item['category'])): ?><span class="eyebrow"><?= e($item['category']) ?></span><?php endif; ?>
         <h3><a href="<?= e(app_url('/apps/' . rawurlencode((string) $item['slug']))) ?>"><?= e($item['title']) ?></a></h3>

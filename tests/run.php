@@ -47,6 +47,7 @@ $expect(app_url('/apps') === '/bejaniprs/apps', 'page links retain a Laragon sub
 $expect(app_url('/assets/site.css') === '/bejaniprs/assets/site.css', 'asset links retain a Laragon subdirectory base path');
 $expect(app_url('/admin/items') === '/bejaniprs/admin/items', 'admin item editing retains a Laragon subdirectory base path');
 $itemView = (string) file_get_contents(APP_ROOT . '/app/Views/admin/items.php');
+$itemCardView = (string) file_get_contents(APP_ROOT . '/app/Views/partials/item-card.php');
 $userView = (string) file_get_contents(APP_ROOT . '/app/Views/admin/users.php');
 $expect(str_contains($itemView, "app_url('/admin/items')") && str_contains($itemView, "app_url('/download/'"), 'item and download links use the base-path helper');
 $expect(str_contains($userView, "app_url('/admin/users')"), 'user edit links use the base-path helper');
@@ -172,6 +173,9 @@ $renderedAdminItems = (string) ob_get_clean();
 $expect(str_contains($renderedAdminItems, 'accept=".apk,.ipa,.zip,.pdf,.ppt,.pptx,.xls,.xlsx')
     && str_contains($renderedAdminItems, 'فایل اکسل (XLS/XLSX)')
     && str_contains($renderedAdminItems, 'فایل قابل‌اشتراک'), 'admin upload form renders the supported attachment formats');
+$expect(str_contains($itemView, 'name="card_badge"')
+    && str_contains($renderedAdminItems, 'name="card_badge"')
+    && str_contains($itemCardView, 'card_badge'), 'admin item form and public card support the editable card badge');
 $items = [[
     'id' => 12, 'kind' => 'app', 'title' => 'ابزار آزمایشی', 'slug' => 'test-tool',
     'visibility' => 'public', 'status' => 'published', 'grant_count' => 2, 'view_count' => 34,
@@ -413,6 +417,13 @@ require APP_ROOT . '/app/Views/partials/item-card.php';
 $renderedItemCard = (string) ob_get_clean();
 $expect(str_contains($renderedItemCard, 'class="view-count"') && str_contains($renderedItemCard, '8')
     && str_contains($renderedItemCard, 'بازدید'), 'public item card renders the view count');
+$customBadgeItem = $videoItem;
+$customBadgeItem['card_badge'] = '<PDF>';
+$item = $customBadgeItem;
+ob_start();
+require APP_ROOT . '/app/Views/partials/item-card.php';
+$renderedCustomBadgeCard = (string) ob_get_clean();
+$expect(str_contains($renderedCustomBadgeCard, '&lt;PDF&gt;') && !str_contains($renderedCustomBadgeCard, '<PDF>'), 'public item card renders a custom badge as escaped text');
 $zeroCountItem = $videoItem;
 unset($zeroCountItem['view_count']);
 $item = $zeroCountItem;
