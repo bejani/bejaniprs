@@ -616,7 +616,11 @@ button { color: inherit; }
 .moderation-filters { display: flex; align-items: end; gap: 10px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
 .moderation-filters label { display: grid; gap: 6px; color: #555469; font-size: 11px; font-weight: 800; }
 .moderation-filters select { min-width: 180px; min-height: 42px; padding: 8px 11px; border: 1px solid #dfdce0; border-radius: 10px; color: var(--ink); background: #fff; font: inherit; }
+.items-filters { display: grid; gap: 14px; }
+.items-filters input, .items-filters select { width: 100%; min-width: 0; }
+.items-filter-grid { display: grid; grid-template-columns: minmax(180px,1.5fr) repeat(4,minmax(112px,1fr)); gap: 10px; align-items: end; }
 .moderation-filters .button { min-height: 42px; }
+.items-filters .activity-filter-actions { justify-content: flex-start; }
 .moderation-list-heading { display: flex; justify-content: space-between; gap: 12px; margin: 16px 0 8px; color: #777586; font-size: 10px; }
 .moderation-list-heading strong { color: #49465e; }
 .moderation-list { display: grid; gap: 11px; }
@@ -638,8 +642,9 @@ button { color: inherit; }
   .comments-section { margin-top: 14px; padding: 18px; border-radius: 17px 17px 17px 5px; }
   .comments-heading { align-items: flex-start; flex-direction: column; gap: 8px; }
   .comment-form-panel { padding: 14px; }
-  .moderation-filters { align-items: stretch; flex-direction: column; }
-  .moderation-filters select { width: 100%; }
+  .items-filter-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .items-filter-grid label:first-child { grid-column: 1 / -1; }
+  .moderation-filters .activity-filter-actions { flex-wrap: wrap; }
   .moderation-actions { align-items: stretch; flex-direction: column; }
   .moderation-actions form, .moderation-actions .button { width: 100%; }
   .contact-wrap { display: block; min-height: 0; padding-top: 38px; }
@@ -1249,6 +1254,22 @@ body {
 .admin-nav-link.is-active { color: #4c3bb2; border-color: #dfd8ff; background: linear-gradient(110deg,#eeeaff,#faf9ff); box-shadow: 0 7px 18px rgba(103,72,238,.09); }
 .admin-nav-link.is-active .icon { color: var(--violet); }
 .admin-sidebar-backdrop { display: none; }
+
+/* On desktop, keep the right rail compact and reveal its labels on hover/focus. */
+@media (min-width: 721px) {
+  .admin-layout { grid-template-columns: minmax(0, 1fr) 78px; }
+  .admin-sidebar { width: 78px; justify-self: end; overflow: hidden; transition: width .2s ease, box-shadow .2s ease; }
+  .admin-sidebar:hover, .admin-sidebar:focus-within { width: 270px; box-shadow: 0 18px 46px rgba(42,35,96,.14); }
+  .admin-sidebar-heading { min-height: 29px; justify-content: center; padding-inline: 0; }
+  .admin-sidebar-heading .eyebrow, .admin-nav-label { opacity: 0; visibility: hidden; white-space: nowrap; transition: opacity .15s ease; }
+  .admin-sidebar:hover .admin-sidebar-heading, .admin-sidebar:focus-within .admin-sidebar-heading { justify-content: space-between; padding-inline: 10px; }
+  .admin-sidebar:hover .admin-sidebar-heading .eyebrow, .admin-sidebar:focus-within .admin-sidebar-heading .eyebrow,
+  .admin-sidebar:hover .admin-nav-label, .admin-sidebar:focus-within .admin-nav-label { opacity: 1; visibility: visible; }
+  .admin-nav-link { justify-content: center; padding-inline: 0; white-space: nowrap; }
+  .admin-nav-link span { max-width: 0; overflow: hidden; opacity: 0; transition: max-width .2s ease, opacity .15s ease; }
+  .admin-sidebar:hover .admin-nav-link, .admin-sidebar:focus-within .admin-nav-link { justify-content: flex-start; padding-inline: 12px; }
+  .admin-sidebar:hover .admin-nav-link span, .admin-sidebar:focus-within .admin-nav-link span { max-width: 190px; opacity: 1; }
+}
 
 @media (max-width: 980px) {
   .admin-layout { grid-template-columns: minmax(0, 1fr) 235px; gap: 20px; }
