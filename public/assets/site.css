@@ -618,7 +618,8 @@ button { color: inherit; }
 .moderation-filters select { min-width: 180px; min-height: 42px; padding: 8px 11px; border: 1px solid #dfdce0; border-radius: 10px; color: var(--ink); background: #fff; font: inherit; }
 .items-filters { display: grid; gap: 14px; }
 .items-filters input, .items-filters select { width: 100%; min-width: 0; }
-.items-filter-grid { display: grid; grid-template-columns: minmax(180px,1.5fr) repeat(4,minmax(112px,1fr)); gap: 10px; align-items: end; }
+.items-filter-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; align-items: end; }
+.items-filter-grid label:first-child { grid-column: 1 / -1; }
 .moderation-filters .button { min-height: 42px; }
 .items-filters .activity-filter-actions { justify-content: flex-start; }
 .moderation-list-heading { display: flex; justify-content: space-between; gap: 12px; margin: 16px 0 8px; color: #777586; font-size: 10px; }
@@ -642,8 +643,7 @@ button { color: inherit; }
   .comments-section { margin-top: 14px; padding: 18px; border-radius: 17px 17px 17px 5px; }
   .comments-heading { align-items: flex-start; flex-direction: column; gap: 8px; }
   .comment-form-panel { padding: 14px; }
-  .items-filter-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .items-filter-grid label:first-child { grid-column: 1 / -1; }
+  .items-filter-grid { grid-template-columns: 1fr; }
   .moderation-filters .activity-filter-actions { flex-wrap: wrap; }
   .moderation-actions { align-items: stretch; flex-direction: column; }
   .moderation-actions form, .moderation-actions .button { width: 100%; }
