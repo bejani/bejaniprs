@@ -72,9 +72,27 @@
     });
   };
 
+  const bindPublicMenu = () => {
+    const toggle = document.querySelector('[data-public-menu-toggle]');
+    const nav = document.getElementById('public-main-nav');
+    if (!toggle || !nav) return;
+
+    const setOpen = (open) => {
+      document.body.classList.toggle('public-menu-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+    };
+
+    toggle.addEventListener('click', () => setOpen(!document.body.classList.contains('public-menu-open')));
+    nav.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setOpen(false)));
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') setOpen(false);
+    });
+  };
+
   const boot = () => {
     bindThemeControls();
     bindAdminSidebar();
+    bindPublicMenu();
   };
 
   if (document.readyState === 'loading') {

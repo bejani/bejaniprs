@@ -20,7 +20,8 @@ $documentTitle = isset($pageTitle) ? $pageTitle . ' | ' . $site['site_title'] : 
             <span class="brand-mark">b<span>.</span></span>
             <span class="brand-copy"><strong><?= e($site['owner_name']) ?></strong><small>فضای دیجیتال شخصی</small></span>
         </a>
-        <nav class="main-nav" aria-label="ناوبری اصلی">
+        <button type="button" class="public-menu-toggle" data-public-menu-toggle aria-controls="public-main-nav" aria-expanded="false"><span aria-hidden="true">☰</span><span>منو</span></button>
+        <nav id="public-main-nav" class="main-nav" aria-label="ناوبری اصلی">
             <a href="<?= e(app_url('/apps?kind=content')) ?>">آموزش‌ها و ویدئوها</a>
             <a href="<?= e(app_url('/apps') . '?' . http_build_query(['kind' => 'content', 'category' => \App\Support\ContentCatalog::ANNOUNCEMENTS_CATEGORY])) ?>">اطلاعیه‌های آموزشی</a>
             <a href="<?= e(app_url('/apps?kind=app')) ?>">اپلیکیشن‌ها</a>

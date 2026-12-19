@@ -59,6 +59,11 @@ $expect(str_contains($homeView, "'category' => \\App\\Support\\ContentCatalog::A
 $expect(str_contains($publicLayout, 'آموزش‌ها و ویدئوها') && str_contains($publicLayout, 'اطلاعیه‌های آموزشی')
     && str_contains($publicLayout, 'دربارهٔ من') && str_contains($publicLayout, 'ورود خصوصی')
     && str_contains($publicLayout, 'راهنمای هوش مصنوعی'), 'public navigation includes learning, AI guide, about, and private login');
+$themeScript = (string) file_get_contents(APP_ROOT . '/public/assets/theme.js');
+$expect(str_contains($publicLayout, 'data-public-menu-toggle')
+    && str_contains($publicLayout, 'id="public-main-nav"')
+    && str_contains($siteCss, '.public-menu-toggle')
+    && str_contains($themeScript, 'bindPublicMenu'), 'public navigation includes an accessible mobile hamburger menu');
 $expect(str_contains($siteCss, '.pathway-grid') && str_contains($siteCss, '@media (max-width: 720px)')
     && str_contains($siteCss, '.main-nav { order: 3; width: 100%; justify-content: center; flex-wrap: wrap;'), 'pathway cards and five-link navigation have responsive mobile styles');
 $expect(str_contains($homeView, 'hero-neural-code.webp') && str_contains($homeView, 'alt=""')
