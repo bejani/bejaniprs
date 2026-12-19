@@ -1,5 +1,5 @@
 <?php
-$accent = \App\Support\ItemAccent::normalize($item['accent'] ?? null);
+$accent = in_array($item['accent'] ?? '', ['violet', 'coral', 'lime', 'blue'], true) ? $item['accent'] : 'violet';
 $isPrivate = ($item['visibility'] ?? '') === 'private';
 $kindLabel = ($item['kind'] ?? '') === 'content'
     ? (!empty($item['aparat_video_id']) ? 'ویدئو' : 'محتوا')

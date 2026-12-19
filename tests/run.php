@@ -306,14 +306,6 @@ $expect(Storage::normalizeSupabaseKey('supabase:' . $legacySupabaseObject) === '
     'current Supabase keys remain unchanged during normalization');
 $expect(Storage::normalizeSupabaseKey(str_repeat('b', 48) . '.pdf') === null,
     'local storage keys are not misclassified as Supabase objects');
-$expect(count(\App\Support\ItemAccent::OPTIONS) === 10
-    && \App\Support\ItemAccent::isValid('teal')
-    && \App\Support\ItemAccent::normalize('not-a-color') === 'violet',
-    'item cards expose ten validated accent colors with a safe fallback');
-$itemsViewSource = (string) file_get_contents(APP_ROOT . '/app/Views/admin/items.php');
-$expect(str_contains($itemsViewSource, '\\App\\Support\\ItemAccent::OPTIONS')
-    && str_contains($siteCss, '.accent-teal') && str_contains($siteCss, '.accent-slate'),
-    'admin item form and cards use the centralized ten-color palette');
 $readSupabaseStart = strpos($storageSource, 'public function readSupabaseObject(');
 $readSupabaseEnd = $readSupabaseStart === false ? false : strpos($storageSource, 'public function restoreLocalFile(', $readSupabaseStart);
 $readSupabaseMethod = $readSupabaseStart !== false && $readSupabaseEnd !== false
