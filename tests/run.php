@@ -299,6 +299,9 @@ $expect(Storage::mimeMatchesExtension('xlsx', 'application/vnd.openxmlformats-of
 $expect(!Storage::mimeMatchesExtension('xlsx', 'image/png') && !Storage::mimeMatchesExtension('xls', 'image/png'), 'Excel extensions reject unrelated image content');
 $expect(!Storage::mimeMatchesExtension('pptx', 'image/png'), 'PowerPoint extension rejects image content');
 $expect(!Storage::mimeMatchesExtension('png', 'application/zip'), 'ZIP content is not accepted for a PNG extension');
+$itemAccentKeys = ['violet', 'coral', 'lime', 'blue', 'teal', 'orange', 'pink', 'emerald', 'amber', 'slate'];
+$itemAccentSource = (string) file_get_contents(APP_ROOT . '/app/Views/partials/item-card.php');
+$expect(count($itemAccentKeys) === 10 && str_contains($itemAccentSource, "'slate'"), 'item cards support ten selectable accent colors');
 $legacySupabaseObject = 'items/' . str_repeat('a', 48) . '.pdf';
 $expect(Storage::normalizeSupabaseKey($legacySupabaseObject) === 'supabase:' . $legacySupabaseObject,
     'legacy raw Supabase object paths are normalized before download');

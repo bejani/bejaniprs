@@ -396,7 +396,7 @@ final class AdminController extends BaseController
         $kind = in_array($_POST['kind'] ?? '', ['app', 'content'], true) ? (string) $_POST['kind'] : 'app';
         $visibility = in_array($_POST['visibility'] ?? '', ['public', 'private'], true) ? (string) $_POST['visibility'] : 'public';
         $status = in_array($_POST['status'] ?? '', ['draft', 'published'], true) ? (string) $_POST['status'] : 'draft';
-        $accent = in_array($_POST['accent'] ?? '', ['violet', 'coral', 'lime', 'blue'], true) ? (string) $_POST['accent'] : 'violet';
+        $accent = in_array($_POST['accent'] ?? '', ['violet', 'coral', 'lime', 'blue', 'teal', 'orange', 'pink', 'emerald', 'amber', 'slate'], true) ? (string) $_POST['accent'] : 'violet';
         $slug = Slug::make((string) ($_POST['slug'] ?? ''));
         $category = trim((string) ($_POST['category'] ?? ''));
         if (mb_strlen($category) > 80) {

@@ -12,7 +12,7 @@ $commentPages = max(1, (int) ($commentPages ?? 1));
 ?>
 <section class="detail-shell page-shell">
     <a class="back-link" href="<?= e(app_url('/apps')) ?>"><?= icon('chevron') ?> بازگشت به قفسه</a>
-    <article class="detail-card accent-<?= e(in_array($item['accent'] ?? '', ['violet', 'coral', 'lime', 'blue'], true) ? $item['accent'] : 'violet') ?>">
+    <article class="detail-card accent-<?= e(in_array($item['accent'] ?? '', ['violet', 'coral', 'lime', 'blue', 'teal', 'orange', 'pink', 'emerald', 'amber', 'slate'], true) ? $item['accent'] : 'violet') ?>">
         <div class="detail-head">
             <div class="detail-labels"><span class="kind-pill"><?= ($item['kind'] ?? '') === 'content' ? 'محتوا' : 'اپلیکیشن' ?></span><span class="access-pill <?= $isPrivate ? 'access-private' : 'access-public' ?>"><?= $isPrivate ? icon('lock') . ' خصوصی' : icon('spark') . ' عمومی' ?></span><?php if (($item['status'] ?? '') === 'draft'): ?><span class="kind-pill">پیش‌نویس</span><?php endif; ?></div>
             <?php if (!empty($item['category'])): ?><span class="eyebrow"><?= e($item['category']) ?></span><?php endif; ?>
