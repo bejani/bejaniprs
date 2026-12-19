@@ -1255,24 +1255,19 @@ body {
 .admin-nav-link.is-active .icon { color: var(--violet); }
 .admin-sidebar-backdrop { display: none; }
 
-/* On desktop, keep the right rail compact and reveal its labels on hover/focus. */
+/* On desktop, keep the right rail fixed and compact so the content area stays wide. */
 @media (min-width: 721px) {
-  .admin-layout { grid-template-columns: minmax(0, 1fr) 78px; }
-  .admin-sidebar { width: 78px; justify-self: end; overflow: hidden; transition: width .2s ease, box-shadow .2s ease; }
-  .admin-sidebar:hover, .admin-sidebar:focus-within { width: 270px; box-shadow: 0 18px 46px rgba(42,35,96,.14); }
+  .admin-layout { grid-template-columns: minmax(0, 1fr) 88px; }
+  .admin-sidebar { width: 88px; justify-self: end; overflow: visible; padding-inline: 8px; }
   .admin-sidebar-heading { min-height: 29px; justify-content: center; padding-inline: 0; }
-  .admin-sidebar-heading .eyebrow, .admin-nav-label { opacity: 0; visibility: hidden; white-space: nowrap; transition: opacity .15s ease; }
-  .admin-sidebar:hover .admin-sidebar-heading, .admin-sidebar:focus-within .admin-sidebar-heading { justify-content: space-between; padding-inline: 10px; }
-  .admin-sidebar:hover .admin-sidebar-heading .eyebrow, .admin-sidebar:focus-within .admin-sidebar-heading .eyebrow,
-  .admin-sidebar:hover .admin-nav-label, .admin-sidebar:focus-within .admin-nav-label { opacity: 1; visibility: visible; }
-  .admin-nav-link { justify-content: center; padding-inline: 0; white-space: nowrap; }
-  .admin-nav-link span { max-width: 0; overflow: hidden; opacity: 0; transition: max-width .2s ease, opacity .15s ease; }
-  .admin-sidebar:hover .admin-nav-link, .admin-sidebar:focus-within .admin-nav-link { justify-content: flex-start; padding-inline: 12px; }
-  .admin-sidebar:hover .admin-nav-link span, .admin-sidebar:focus-within .admin-nav-link span { max-width: 190px; opacity: 1; }
+  .admin-sidebar-heading .eyebrow, .admin-nav-label { display: none; }
+  .admin-nav-link { position: relative; justify-content: center; padding-inline: 0; white-space: nowrap; }
+  .admin-nav-link span { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+  .admin-nav-link:hover::after, .admin-nav-link:focus-visible::after { content: attr(title); position: absolute; right: calc(100% + 9px); top: 50%; z-index: 20; transform: translateY(-50%); padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: var(--white); box-shadow: 0 8px 22px rgba(42,35,96,.14); font-size: 11px; font-weight: 800; pointer-events: none; }
 }
 
 @media (max-width: 980px) {
-  .admin-layout { grid-template-columns: minmax(0, 1fr) 235px; gap: 20px; }
+  .admin-layout { grid-template-columns: minmax(0, 1fr) 88px; gap: 20px; }
   .admin-sidebar { padding-inline: 10px; }
   .admin-nav-link { font-size: 13px; }
   .admin-head-actions { gap: 9px; }

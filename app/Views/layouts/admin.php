@@ -29,17 +29,17 @@ $isCurrent = static function (string $path) use ($currentPath): bool {
     <aside id="admin-sidebar" class="admin-sidebar" aria-label="ناوبری پنل مدیریت">
         <div class="admin-sidebar-heading"><span class="eyebrow">مدیریت سایت</span><button type="button" class="admin-sidebar-close" data-admin-menu-close aria-label="بستن منو">×</button></div>
         <nav class="admin-sidebar-nav">
-            <a class="admin-nav-link<?= $isCurrent('/admin') ? ' is-active' : '' ?>" href="<?= e(app_url('/admin')) ?>"<?= $isCurrent('/admin') ? ' aria-current="page"' : '' ?>><?= icon('grid') ?><span>نمای کلی</span></a>
+            <a class="admin-nav-link<?= $isCurrent('/admin') ? ' is-active' : '' ?>" href="<?= e(app_url('/admin')) ?>" title="نمای کلی"<?= $isCurrent('/admin') ? ' aria-current="page"' : '' ?>><?= icon('grid') ?><span>نمای کلی</span></a>
             <p class="admin-nav-label">محتوا</p>
-            <a class="admin-nav-link<?= $isCurrent('/admin/items') ? ' is-active' : '' ?>" href="<?= e(app_url('/admin/items')) ?>"<?= $isCurrent('/admin/items') ? ' aria-current="page"' : '' ?>><?= icon('spark') ?><span>اپ‌ها و محتوا</span></a>
-            <a class="admin-nav-link<?= $isCurrent('/admin/ai-tools') ? ' is-active' : '' ?>" href="<?= e(app_url('/admin/ai-tools')) ?>"<?= $isCurrent('/admin/ai-tools') ? ' aria-current="page"' : '' ?>><?= icon('spark') ?><span>ابزارهای هوش مصنوعی</span></a>
+            <a class="admin-nav-link<?= $isCurrent('/admin/items') ? ' is-active' : '' ?>" href="<?= e(app_url('/admin/items')) ?>" title="اپ‌ها و محتوا"<?= $isCurrent('/admin/items') ? ' aria-current="page"' : '' ?>><?= icon('spark') ?><span>اپ‌ها و محتوا</span></a>
+            <a class="admin-nav-link<?= $isCurrent('/admin/ai-tools') ? ' is-active' : '' ?>" href="<?= e(app_url('/admin/ai-tools')) ?>" title="ابزارهای هوش مصنوعی"<?= $isCurrent('/admin/ai-tools') ? ' aria-current="page"' : '' ?>><?= icon('spark') ?><span>ابزارهای هوش مصنوعی</span></a>
             <p class="admin-nav-label">ارتباطات</p>
-            <a class="admin-nav-link<?= $isCurrent('/admin/comments') ? ' is-active' : '' ?>" href="<?= e(app_url('/admin/comments')) ?>"<?= $isCurrent('/admin/comments') ? ' aria-current="page"' : '' ?>><?= icon('user') ?><span>دیدگاه‌ها</span></a>
-            <a class="admin-nav-link<?= $isCurrent('/admin/contact') ? ' is-active' : '' ?>" href="<?= e(app_url('/admin/contact')) ?>"<?= $isCurrent('/admin/contact') ? ' aria-current="page"' : '' ?>><?= icon('arrow') ?><span>پیام‌های ارتباطی</span></a>
+            <a class="admin-nav-link<?= $isCurrent('/admin/comments') ? ' is-active' : '' ?>" href="<?= e(app_url('/admin/comments')) ?>" title="دیدگاه‌ها"<?= $isCurrent('/admin/comments') ? ' aria-current="page"' : '' ?>><?= icon('user') ?><span>دیدگاه‌ها</span></a>
+            <a class="admin-nav-link<?= $isCurrent('/admin/contact') ? ' is-active' : '' ?>" href="<?= e(app_url('/admin/contact')) ?>" title="پیام‌های ارتباطی"<?= $isCurrent('/admin/contact') ? ' aria-current="page"' : '' ?>><?= icon('arrow') ?><span>پیام‌های ارتباطی</span></a>
             <p class="admin-nav-label">حساب و گزارش</p>
-            <a class="admin-nav-link<?= $isCurrent('/admin/users') ? ' is-active' : '' ?>" href="<?= e(app_url('/admin/users')) ?>"<?= $isCurrent('/admin/users') ? ' aria-current="page"' : '' ?>><?= icon('user') ?><span>کاربران</span></a>
-            <a class="admin-nav-link<?= $isCurrent('/admin/activity') ? ' is-active' : '' ?>" href="<?= e(app_url('/admin/activity')) ?>"<?= $isCurrent('/admin/activity') ? ' aria-current="page"' : '' ?>><?= icon('eye') ?><span>گزارش بازدیدها</span></a>
-            <a class="admin-nav-link<?= $isCurrent('/admin/settings') ? ' is-active' : '' ?>" href="<?= e(app_url('/admin/settings')) ?>"<?= $isCurrent('/admin/settings') ? ' aria-current="page"' : '' ?>><?= icon('grid') ?><span>معرفی سایت</span></a>
+            <a class="admin-nav-link<?= $isCurrent('/admin/users') ? ' is-active' : '' ?>" href="<?= e(app_url('/admin/users')) ?>" title="کاربران"<?= $isCurrent('/admin/users') ? ' aria-current="page"' : '' ?>><?= icon('user') ?><span>کاربران</span></a>
+            <a class="admin-nav-link<?= $isCurrent('/admin/activity') ? ' is-active' : '' ?>" href="<?= e(app_url('/admin/activity')) ?>" title="گزارش بازدیدها"<?= $isCurrent('/admin/activity') ? ' aria-current="page"' : '' ?>><?= icon('eye') ?><span>گزارش بازدیدها</span></a>
+            <a class="admin-nav-link<?= $isCurrent('/admin/settings') ? ' is-active' : '' ?>" href="<?= e(app_url('/admin/settings')) ?>" title="معرفی سایت"<?= $isCurrent('/admin/settings') ? ' aria-current="page"' : '' ?>><?= icon('grid') ?><span>معرفی سایت</span></a>
         </nav>
     </aside>
 </div>
