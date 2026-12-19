@@ -75,6 +75,68 @@ final class ItemRepository
         return $row ?: null;
     }
 
+    /** @return array{items: list<array<string, mixed>>, total: int, page: int, pages: int} */
+    public function adminList(
+        string $search = '',
+        string $kind = '',
+        string $status = '',
+        string $visibility = '',
+        string $category = '',
+        int $page = 1,
+        int $pageSize = 20,
+    ): array {
+        $pageSize = max(1, min(100, $pageSize));
+        $conditions = [];
+        $parameters = [];
+
+        if ($search !== '') {
+            $conditions[] = '(i.title LIKE :search_title OR i.slug LIKE :search_slug OR i.summary LIKE :search_summary OR i.category LIKE :search_category OR i.card_badge LIKE :search_badge)';
+            $searchTerm = '%' . $search . '%';
+            $parameters['search_title'] = $searchTerm;
+            $parameters['search_slug'] = $searchTerm;
+            $parameters['search_summary'] = $searchTerm;
+            $parameters['search_category'] = $searchTerm;
+            $parameters['search_badge'] = $searchTerm;
+        }
+        if ($kind !== '') {
+            $conditions[] = 'i.kind = :kind';
+            $parameters['kind'] = $kind;
+        }
+        if ($status !== '') {
+            $conditions[] = 'i.status = :status';
+            $parameters['status'] = $status;
+        }
+        if ($visibility !== '') {
+            $conditions[] = 'i.visibility = :visibility';
+            $parameters['visibility'] = $visibility;
+        }
+        if ($category !== '') {
+            $conditions[] = 'i.category = :category';
+            $parameters['category'] = $category;
+        }
+
+        $where = $conditions === [] ? '' : ' WHERE ' . implode(' AND ', $conditions);
+        $countStatement = $this->pdo->prepare('SELECT COUNT(*) FROM items i' . $where);
+        $countStatement->execute($parameters);
+        $total = (int) $countStatement->fetchColumn();
+        $pages = max(1, (int) ceil($total / $pageSize));
+        $page = max(1, min($page, $pages));
+        $offset = ($page - 1) * $pageSize;
+
+        $statement = $this->pdo->prepare("SELECT i.*,
+            (SELECT COUNT(*) FROM user_item_access a WHERE a.item_id = i.id) AS grant_count,
+            (SELECT COUNT(*) FROM item_activity a WHERE a.item_id = i.id AND a.event_type = 'view') AS view_count
+            FROM items i{$where} ORDER BY i.updated_at DESC LIMIT {$pageSize} OFFSET {$offset}");
+        $statement->execute($parameters);
+
+        return [
+            'items' => $statement->fetchAll(),
+            'total' => $total,
+            'page' => $page,
+            'pages' => $pages,
+        ];
+    }
+
     public function countPublished(): int
     {
         return (int) $this->pdo->query("SELECT COUNT(*) FROM items WHERE status = 'published'")->fetchColumn();

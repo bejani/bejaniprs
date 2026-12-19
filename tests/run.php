@@ -162,6 +162,8 @@ $storageSource = (string) file_get_contents(APP_ROOT . '/app/Support/Storage.php
 $rootHtaccess = (string) file_get_contents(APP_ROOT . '/.htaccess');
 $adminLayout = (string) file_get_contents(APP_ROOT . '/app/Views/layouts/admin.php');
 $uploadScript = (string) file_get_contents(APP_ROOT . '/public/assets/upload-progress.js');
+$itemRepositorySource = (string) file_get_contents(APP_ROOT . '/app/Repositories/ItemRepository.php');
+$adminControllerSource = (string) file_get_contents(APP_ROOT . '/app/Controllers/AdminController.php');
 $expect(str_contains($itemView, 'data-upload-progress-form') && str_contains($itemView, 'data-upload-progress-bar'), 'admin item form includes an accessible upload progress bar');
 $editing = null;
 $items = [];
@@ -176,6 +178,11 @@ $expect(str_contains($renderedAdminItems, 'accept=".apk,.ipa,.zip,.pdf,.ppt,.ppt
 $expect(str_contains($itemView, 'name="card_badge"')
     && str_contains($renderedAdminItems, 'name="card_badge"')
     && str_contains($itemCardView, 'card_badge'), 'admin item form and public card support the editable card badge');
+$expect(str_contains($itemView, 'name="q"')
+    && str_contains($itemView, 'name="kind"')
+    && str_contains($itemView, 'activity-pagination')
+    && str_contains($itemRepositorySource, 'public function adminList(')
+    && str_contains($adminControllerSource, "\$_GET['q']"), 'admin content supports server-side search, filters and pagination');
 $items = [[
     'id' => 12, 'kind' => 'app', 'title' => 'ابزار آزمایشی', 'slug' => 'test-tool',
     'visibility' => 'public', 'status' => 'published', 'grant_count' => 2, 'view_count' => 34,

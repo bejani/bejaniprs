@@ -101,12 +101,27 @@ final class AdminController extends BaseController
             $this->notFound();
             return;
         }
-        $items = $this->pdo->query("SELECT i.*,
-            (SELECT COUNT(*) FROM user_item_access a WHERE a.item_id = i.id) AS grant_count,
-            (SELECT COUNT(*) FROM item_activity a WHERE a.item_id = i.id AND a.event_type = 'view') AS view_count
-            FROM items i ORDER BY i.updated_at DESC")->fetchAll();
+        $search = trim((string) ($_GET['q'] ?? ''));
+        $search = mb_substr($search, 0, 100);
+        $kind = in_array($_GET['kind'] ?? '', ['app', 'content'], true) ? (string) $_GET['kind'] : '';
+        $status = in_array($_GET['status'] ?? '', ['draft', 'published'], true) ? (string) $_GET['status'] : '';
+        $visibility = in_array($_GET['visibility'] ?? '', ['public', 'private'], true) ? (string) $_GET['visibility'] : '';
+        $category = trim((string) ($_GET['category'] ?? ''));
+        $category = mb_substr($category, 0, 80);
+        $requestedPage = filter_var($_GET['page'] ?? null, FILTER_VALIDATE_INT);
+        $page = $requestedPage !== false && $requestedPage !== null && $requestedPage > 0 ? $requestedPage : 1;
+        $repository = new ItemRepository($this->pdo);
+        $listing = $repository->adminList($search, $kind, $status, $visibility, $category, $page);
         $categories = $this->pdo->query("SELECT DISTINCT category FROM items WHERE kind = 'content' AND category <> '' ORDER BY category")->fetchAll(PDO::FETCH_COLUMN);
-        $this->page('admin/items', ['items' => $items, 'editing' => $editing, 'categories' => $categories], 'admin');
+        $this->page('admin/items', [
+            'items' => $listing['items'],
+            'total' => $listing['total'],
+            'page' => $listing['page'],
+            'pages' => $listing['pages'],
+            'filters' => compact('search', 'kind', 'status', 'visibility', 'category'),
+            'editing' => $editing,
+            'categories' => $categories,
+        ], 'admin');
     }
 
     public function aiTools(string $method): void

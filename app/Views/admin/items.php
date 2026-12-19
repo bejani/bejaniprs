@@ -2,6 +2,27 @@
 $pageTitle = 'اپ‌ها و محتوا';
 $form = $editing ?? ['id' => '', 'kind' => 'app', 'title' => '', 'slug' => '', 'summary' => '', 'body' => '', 'category' => '', 'aparat_video_id' => null, 'accent' => 'violet', 'card_badge' => null, 'visibility' => 'public', 'status' => 'draft', 'featured' => 0, 'file_key' => null, 'original_name' => null];
 $categories = $categories ?? [];
+$filters = $filters ?? ['search' => '', 'kind' => '', 'status' => '', 'visibility' => '', 'category' => ''];
+$total = (int) ($total ?? count($items));
+$page = (int) ($page ?? 1);
+$pages = max(1, (int) ($pages ?? 1));
+$filterQuery = [];
+foreach (['kind', 'status', 'visibility', 'category'] as $filterKey) {
+    if ($filters[$filterKey] !== '') {
+        $filterQuery[$filterKey] = $filters[$filterKey];
+    }
+}
+if ($filters['search'] !== '') {
+    $filterQuery['q'] = $filters['search'];
+}
+$makeListUrl = static function (int $targetPage) use ($filterQuery): string {
+    $query = $filterQuery;
+    if ($targetPage > 1) {
+        $query['page'] = $targetPage;
+    }
+    return app_url('/admin/items') . ($query === [] ? '' : '?' . http_build_query($query));
+};
+$editQuery = $filterQuery === [] ? '' : '&' . http_build_query($filterQuery);
 ?>
 <section class="admin-page-heading"><div><span class="section-index">مدیریت محتوا</span><h1><?= $editing ? 'ویرایش آیتم' : 'قفسهٔ اپ‌ها و محتوا' ?></h1><p>هر آیتم می‌تواند عمومی یا خصوصی باشد؛ فایل‌ها فقط پس از بررسی مجوز دانلود می‌شوند.</p></div></section>
 <div class="admin-content-grid">
@@ -29,17 +50,29 @@ $categories = $categories ?? [];
         </form>
     </section>
     <section class="admin-panel list-panel">
-        <div class="panel-heading"><div><span class="eyebrow">موجودی</span><h2>آیتم‌های ثبت‌شده</h2></div><span class="count-badge"><?= count($items) ?></span></div>
+        <div class="panel-heading"><div><span class="eyebrow">موجودی</span><h2>آیتم‌های ثبت‌شده</h2></div><span class="count-badge"><?= number_format($total) ?></span></div>
+        <form class="moderation-filters" action="<?= e(app_url('/admin/items')) ?>" method="get">
+            <div class="form-row"><div><label for="items-search">جستجو</label><input id="items-search" name="q" type="search" value="<?= e($filters['search']) ?>" maxlength="100" placeholder="عنوان، نشانی، خلاصه یا دسته‌بندی"></div><div><label for="items-kind">نوع</label><select id="items-kind" name="kind"><option value="">همهٔ انواع</option><option value="app" <?= $filters['kind'] === 'app' ? 'selected' : '' ?>>اپلیکیشن</option><option value="content" <?= $filters['kind'] === 'content' ? 'selected' : '' ?>>محتوا</option></select></div></div>
+            <div class="form-row"><div><label for="items-status">وضعیت</label><select id="items-status" name="status"><option value="">همهٔ وضعیت‌ها</option><option value="published" <?= $filters['status'] === 'published' ? 'selected' : '' ?>>منتشرشده</option><option value="draft" <?= $filters['status'] === 'draft' ? 'selected' : '' ?>>پیش‌نویس</option></select></div><div><label for="items-visibility">دسترسی</label><select id="items-visibility" name="visibility"><option value="">همهٔ دسترسی‌ها</option><option value="public" <?= $filters['visibility'] === 'public' ? 'selected' : '' ?>>عمومی</option><option value="private" <?= $filters['visibility'] === 'private' ? 'selected' : '' ?>>خصوصی</option></select></div></div>
+            <label for="items-category">دسته‌بندی</label><select id="items-category" name="category"><option value="">همهٔ دسته‌بندی‌ها</option><?php foreach ($categories as $categoryOption): ?><option value="<?= e($categoryOption) ?>" <?= $filters['category'] === $categoryOption ? 'selected' : '' ?>><?= e($categoryOption) ?></option><?php endforeach; ?></select>
+            <div class="activity-filter-actions"><button class="button button-primary" type="submit">اعمال فیلتر</button><a class="tiny-link" href="<?= e(app_url('/admin/items')) ?>">پاک‌کردن فیلترها</a></div>
+        </form>
+        <div class="moderation-list-heading"><strong><?= number_format($total) ?> آیتم</strong><span>صفحهٔ <?= $page ?> از <?= $pages ?></span></div>
         <?php if ($items): ?><div class="admin-list">
             <?php foreach ($items as $item): ?>
                 <article class="admin-list-item">
-                    <div class="admin-list-main"><span class="kind-pill"><?= $item['kind'] === 'content' ? 'محتوا' : 'اپلیکیشن' ?></span><h3><a href="<?= e(app_url('/admin/items')) ?>?id=<?= (int) $item['id'] ?>"><?= e($item['title']) ?></a></h3><p><?= e($item['slug']) ?> · <?= e($item['visibility'] === 'private' ? 'خصوصی' : 'عمومی') ?> · <?= e($item['status'] === 'published' ? 'منتشرشده' : 'پیش‌نویس') ?></p></div>
+                    <div class="admin-list-main"><span class="kind-pill"><?= $item['kind'] === 'content' ? 'محتوا' : 'اپلیکیشن' ?></span><h3><a href="<?= e(app_url('/admin/items')) ?>?id=<?= (int) $item['id'] ?><?= e($editQuery) ?>"><?= e($item['title']) ?></a></h3><p><?= e($item['slug']) ?> · <?= e($item['visibility'] === 'private' ? 'خصوصی' : 'عمومی') ?> · <?= e($item['status'] === 'published' ? 'منتشرشده' : 'پیش‌نویس') ?></p></div>
                     <div class="admin-list-metrics">
                         <span class="view-count" aria-label="<?= e(number_format((int) ($item['view_count'] ?? 0))) ?> بازدید"><?= icon('eye') ?> <span><?= e(number_format((int) ($item['view_count'] ?? 0))) ?></span> <span>بازدید</span></span>
                         <span class="grant-count"><?= (int) $item['grant_count'] ?> دسترسی</span>
                     </div>
                 </article>
             <?php endforeach; ?>
-        </div><?php else: ?><div class="admin-empty"><span>✳</span><p>اولین اپ یا محتوایت را از فرم کناری اضافه کن.</p></div><?php endif; ?>
+        </div><?php else: ?><div class="admin-empty"><span>✳</span><p><?= $total > 0 ? 'آیتمی با این جستجو یا فیلتر پیدا نشد.' : 'اولین اپ یا محتوایت را از فرم کناری اضافه کن.' ?></p></div><?php endif; ?>
+        <?php if ($pages > 1): ?><nav class="activity-pagination" aria-label="صفحه‌های آیتم‌ها">
+            <?php if ($page > 1): ?><a href="<?= e($makeListUrl($page - 1)) ?>">صفحهٔ قبل</a><?php endif; ?>
+            <?php for ($number = max(1, $page - 2); $number <= min($pages, $page + 2); $number++): ?><a href="<?= e($makeListUrl($number)) ?>" <?= $number === $page ? 'aria-current="page"' : '' ?>><?= $number ?></a><?php endfor; ?>
+            <?php if ($page < $pages): ?><a href="<?= e($makeListUrl($page + 1)) ?>">صفحهٔ بعد</a><?php endif; ?>
+        </nav><?php endif; ?>
     </section>
 </div>
