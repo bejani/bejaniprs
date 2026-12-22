@@ -127,7 +127,7 @@ button { color: inherit; }
 .access-pill .icon { width: 13px; height: 13px; }
 .access-public { color: #477245; background: #eef5e1; }
 .access-private { color: #995343; background: #fff0e9; }
-.item-glyph { width: 54px; height: 54px; display: grid; place-items: center; margin-top: 20px; border-radius: 18px 18px 18px 5px; color: white; background: linear-gradient(145deg, var(--accent), color-mix(in srgb, var(--accent) 72%, white)); box-shadow: 0 8px 18px color-mix(in srgb, var(--accent) 25%, transparent); font-size: 20px; font-weight: 900; transform: rotate(-4deg); }
+.item-glyph { width: 72px; height: 58px; display: grid; place-items: center; box-sizing: border-box; margin-top: 20px; padding-inline: 5px; border-radius: 18px 18px 18px 5px; color: white; background: linear-gradient(145deg, var(--accent), color-mix(in srgb, var(--accent) 72%, white)); box-shadow: 0 8px 18px color-mix(in srgb, var(--accent) 25%, transparent); font-size: clamp(13px, 2vw, 20px); font-weight: 900; letter-spacing: -.04em; white-space: nowrap; transform: rotate(-4deg); }
 .item-card-copy { position: relative; z-index: 1; margin-top: 14px; }
 .item-card-copy .eyebrow { color: var(--accent); font-size: 10px; }
 .item-card-copy h3 { margin: 2px 0 3px; color: var(--accent); font-size: 19px; line-height: 1.5; }
