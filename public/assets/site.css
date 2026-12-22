@@ -306,6 +306,10 @@ button { color: inherit; }
 .admin-backup-copy p { margin: 4px 0; color: var(--muted); font-size: 11px; line-height: 1.9; }
 .admin-backup-copy .admin-backup-warning { color: #88443e; }
 .admin-backup-panel form { flex: 0 0 auto; margin: 0; }
+.admin-restore-panel form { min-width: min(100%, 310px); display: grid; gap: 8px; }
+.admin-restore-panel form label { color: var(--ink); font-size: 11px; font-weight: 800; }
+.admin-restore-panel form input[type=file] { width: 100%; min-height: 42px; padding: 8px; border: 1px dashed #cfcbd7; border-radius: 10px; background: #faf9f6; font-size: 11px; }
+.admin-restore-panel form .button { margin-top: 4px; }
 .admin-content-grid { display: grid; grid-template-columns: minmax(360px,.9fr) minmax(0,1.1fr); align-items: start; gap: 16px; }
 .users-layout { grid-template-columns: minmax(340px,.85fr) minmax(0,1.15fr); }
 .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 18px; }

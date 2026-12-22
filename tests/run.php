@@ -295,6 +295,15 @@ $expect(str_contains($backupMethod, "if (\$method !== 'POST')") && str_contains(
 $expect(str_contains($backupMethod, 'Backup::createDatabaseSqlDump($this->pdo)') && str_contains($backupMethod, 'readfile($sqlPath)') && str_contains($backupMethod, 'unlink($sqlPath)'), 'web backup streams only a SQL dump and removes its temporary file');
 $expect(str_contains($dashboardView, "app_url('/admin/backup/database')") && str_contains($dashboardView, 'name="_csrf"')
     && str_contains($dashboardView, 'فایل‌های اپ‌ها و محتوا') && str_contains($dashboardView, 'دانلود بکاپ دیتابیس'), 'admin dashboard offers a CSRF-protected database-only download and explains its scope');
+$restoreRoutePosition = strpos($application, "if (\$path === '/admin/restore/database')");
+$restoreMethodPosition = strpos($adminController, 'public function databaseRestore(string $method): void');
+$expect($restoreRoutePosition !== false && $restoreRoutePosition > $adminGuardPosition
+    && $restoreMethodPosition !== false
+    && str_contains($adminController, 'Backup::restoreDatabaseSql($this->pdo, $temporaryPath)'), 'database restore endpoint is routed behind the admin guard and executes through the backup service');
+$expect(str_contains($dashboardView, "app_url('/admin/restore/database')")
+    && str_contains($dashboardView, 'name="database_backup"')
+    && str_contains($dashboardView, 'data-confirm-submit')
+    && str_contains($dashboardView, 'بازیابی فقط دیتابیس'), 'admin dashboard offers a confirmed SQL-only database restore form');
 $expect(Slug::make('daily-notes for 2026') === 'daily-notes-for-2026', 'slug normalization');
 $expect((bool) preg_match('/\Aitem-[a-f0-9]{8}\z/', Slug::make('یادداشت فارسی'),), 'non-Latin slug gets a safe unique fallback');
 $expect(Storage::mimeMatchesExtension('apk', 'application/zip'), 'APK accepts the ZIP MIME reported by common Laragon Fileinfo builds');

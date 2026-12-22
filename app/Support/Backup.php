@@ -19,6 +19,7 @@ final class Backup
     private const VERSION = 1;
     private const MAX_MANIFEST_BYTES = 8_388_608;
     private const MAX_FILES = 100_000;
+    private const MAX_RESTORE_SQL_BYTES = 104_857_600;
 
     /**
      * @return array{path:string,size:int,file_count:int,storage_driver:string,bucket:?string}
@@ -239,6 +240,152 @@ final class Backup
             }
             throw $exception;
         }
+    }
+
+    /** @return int Number of executed SQL statements. */
+    public static function restoreDatabaseSql(PDO $pdo, string $sqlPath): int
+    {
+        $sql = self::readRestoreSql($sqlPath);
+        $statements = self::splitSqlStatements($sql);
+        if ($statements === []) {
+            throw new RuntimeException('فایل SQL شامل هیچ دستور قابل اجرایی نیست.');
+        }
+
+        $executed = 0;
+        $foreignKeysDisabled = false;
+        try {
+            $pdo->exec('SET FOREIGN_KEY_CHECKS=0');
+            $foreignKeysDisabled = true;
+            foreach ($statements as $statement) {
+                $pdo->exec($statement);
+                $executed++;
+            }
+            return $executed;
+        } finally {
+            if ($foreignKeysDisabled) {
+                try {
+                    $pdo->exec('SET FOREIGN_KEY_CHECKS=1');
+                } catch (Throwable) {
+                    // Preserve the original restore error if resetting checks fails.
+                }
+            }
+        }
+    }
+
+    private static function readRestoreSql(string $sqlPath): string
+    {
+        $resolvedPath = realpath($sqlPath) ?: '';
+        if ($resolvedPath === '' || !is_file($resolvedPath) || is_link($resolvedPath) || !is_readable($resolvedPath)) {
+            throw new RuntimeException('فایل SQL بکاپ پیدا نشد یا قابل خواندن نیست.');
+        }
+        $size = (int) (filesize($resolvedPath) ?: 0);
+        if ($size < 1 || $size > self::MAX_RESTORE_SQL_BYTES) {
+            throw new RuntimeException('حجم فایل SQL باید بین ۱ بایت و ۱۰۰ مگابایت باشد.');
+        }
+
+        $isGzip = str_ends_with(strtolower($resolvedPath), '.gz');
+        if (!$isGzip) {
+            $contents = file_get_contents($resolvedPath);
+            if (!is_string($contents) || $contents === '') {
+                throw new RuntimeException('خواندن فایل SQL بکاپ انجام نشد.');
+            }
+            return $contents;
+        }
+
+        $input = @gzopen($resolvedPath, 'rb');
+        if ($input === false) {
+            throw new RuntimeException('بازکردن فایل SQL فشرده انجام نشد.');
+        }
+        $contents = '';
+        try {
+            while (!gzeof($input)) {
+                $chunk = gzread($input, 1024 * 1024);
+                if (!is_string($chunk)) {
+                    throw new RuntimeException('خواندن فایل SQL فشرده کامل نشد.');
+                }
+                $contents .= $chunk;
+                if (strlen($contents) > self::MAX_RESTORE_SQL_BYTES) {
+                    throw new RuntimeException('حجم SQL بازشده از حد مجاز بیشتر است.');
+                }
+            }
+        } finally {
+            gzclose($input);
+        }
+        if ($contents === '') {
+            throw new RuntimeException('فایل SQL فشرده خالی است.');
+        }
+        return $contents;
+    }
+
+    /** @return list<string> */
+    private static function splitSqlStatements(string $sql): array
+    {
+        $sql = preg_replace('/\A\xEF\xBB\xBF/', '', $sql) ?? $sql;
+        $statements = [];
+        $buffer = '';
+        $length = strlen($sql);
+        $quote = null;
+
+        for ($index = 0; $index < $length; $index++) {
+            $character = $sql[$index];
+            $next = $index + 1 < $length ? $sql[$index + 1] : '';
+
+            if ($quote !== null) {
+                $buffer .= $character;
+                if ($character === '\\' && $next !== '') {
+                    $buffer .= $next;
+                    $index++;
+                } elseif ($character === $quote) {
+                    $quote = null;
+                }
+                continue;
+            }
+
+            if ($character === "'" || $character === '"' || $character === '`') {
+                $quote = $character;
+                $buffer .= $character;
+                continue;
+            }
+            if ($character === '-' && $next === '-' && ($index + 2 >= $length || ctype_space($sql[$index + 2]))) {
+                $index += 2;
+                while ($index < $length && $sql[$index] !== "\n") {
+                    $index++;
+                }
+                $buffer .= "\n";
+                continue;
+            }
+            if ($character === '#') {
+                while ($index < $length && $sql[$index] !== "\n") {
+                    $index++;
+                }
+                $buffer .= "\n";
+                continue;
+            }
+            if ($character === '/' && $next === '*') {
+                $end = strpos($sql, '*/', $index + 2);
+                if ($end === false) {
+                    throw new RuntimeException('کامنت SQL بسته نشده است.');
+                }
+                $index = $end + 1;
+                $buffer .= "\n";
+                continue;
+            }
+            if ($character === ';') {
+                $statement = trim($buffer);
+                if ($statement !== '') {
+                    $statements[] = $statement;
+                }
+                $buffer = '';
+                continue;
+            }
+            $buffer .= $character;
+        }
+
+        $statement = trim($buffer);
+        if ($statement !== '') {
+            $statements[] = $statement;
+        }
+        return $statements;
     }
 
     public static function extractDatabase(string $archivePath, string $destination): string

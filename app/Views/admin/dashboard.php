@@ -22,3 +22,18 @@
         <button class="button button-primary" type="submit"><?= icon('download') ?> دانلود بکاپ دیتابیس</button>
     </form>
 </section>
+<section class="admin-backup-panel admin-restore-panel" aria-labelledby="database-restore-title">
+    <div class="admin-backup-copy">
+        <span class="eyebrow">بازیابی</span>
+        <h2 id="database-restore-title">بازیابی فقط دیتابیس</h2>
+        <p>یک فایل SQL ساخته‌شده از همین سایت یا خروجی phpMyAdmin را انتخاب کنید. این عملیات جدول‌ها و اطلاعات دیتابیس فعلی را جایگزین می‌کند.</p>
+        <p class="admin-backup-warning">قبل از بازیابی، از دیتابیس فعلی نسخهٔ جدید بگیرید. فایل‌های اپ‌ها و محتوا از این عملیات تغییر نمی‌کنند، اما اطلاعات حساب‌ها و تنظیمات دیتابیس جایگزین می‌شوند.</p>
+    </div>
+    <form action="<?= e(app_url('/admin/restore/database')) ?>" method="post" enctype="multipart/form-data" data-confirm-submit="این فایل جایگزین دیتابیس فعلی می‌شود. ابتدا مطمئن شوید بکاپ درست را انتخاب کرده‌اید. ادامه می‌دهید؟">
+        <input type="hidden" name="_csrf" value="<?= e($csrfToken) ?>">
+        <label for="database_backup">فایل بکاپ SQL</label>
+        <input id="database_backup" name="database_backup" type="file" accept=".sql,.gz,application/sql,application/gzip" required>
+        <small class="field-note">حداکثر <?= (int) app_env('APP_MAX_BACKUP_MB', '100') ?> مگابایت؛ فرمت‌های SQL و SQL.GZ.</small>
+        <button class="button button-danger" type="submit">بازیابی دیتابیس</button>
+    </form>
+</section>

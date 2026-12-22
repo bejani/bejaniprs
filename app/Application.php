@@ -97,6 +97,10 @@ final class Application
                     $admin->databaseBackup($method);
                     return;
                 }
+                if ($path === '/admin/restore/database') {
+                    $admin->databaseRestore($method);
+                    return;
+                }
                 if ($path === '/admin/items') {
                     $admin->items($method);
                     return;

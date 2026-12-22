@@ -85,6 +85,57 @@ final class AdminController extends BaseController
         }
     }
 
+    public function databaseRestore(string $method): void
+    {
+        if ($method !== 'POST') {
+            $this->methodNotAllowed();
+            return;
+        }
+        if (!Csrf::valid($_POST['_csrf'] ?? null)) {
+            flash('error', 'درخواست معتبر نیست؛ صفحه را دوباره بارگذاری کنید.');
+            redirect_to('/admin');
+        }
+
+        $upload = $_FILES['database_backup'] ?? null;
+        $temporaryPath = null;
+        try {
+            if (!is_array($upload) || (int) ($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+                throw new RuntimeException('یک فایل SQL معتبر برای بازیابی انتخاب کنید.');
+            }
+            $originalName = basename(str_replace('\\', '/', (string) ($upload['name'] ?? '')));
+            $lowerName = strtolower($originalName);
+            if (!str_ends_with($lowerName, '.sql') && !str_ends_with($lowerName, '.sql.gz')) {
+                throw new RuntimeException('فقط فایل‌های .sql یا .sql.gz برای بازیابی پذیرفته می‌شوند.');
+            }
+            $temporarySize = (int) ($upload['size'] ?? 0);
+            $maxBytes = max(1, (int) app_env('APP_MAX_BACKUP_MB', '100')) * 1024 * 1024;
+            if ($temporarySize < 1 || $temporarySize > $maxBytes) {
+                throw new RuntimeException('حجم فایل بکاپ از حد مجاز بیشتر است.');
+            }
+            $temporaryDirectory = APP_ROOT . '/storage/tmp/database-restores';
+            if (!is_dir($temporaryDirectory) && !mkdir($temporaryDirectory, 0700, true) && !is_dir($temporaryDirectory)) {
+                throw new RuntimeException('پوشهٔ موقت بازیابی ساخته نشد.');
+            }
+            @chmod($temporaryDirectory, 0700);
+            $extension = str_ends_with($lowerName, '.sql.gz') ? 'sql.gz' : 'sql';
+            $temporaryPath = $temporaryDirectory . '/restore-' . bin2hex(random_bytes(16)) . '.' . $extension;
+            if (!move_uploaded_file((string) ($upload['tmp_name'] ?? ''), $temporaryPath)) {
+                throw new RuntimeException('ذخیرهٔ موقت فایل بکاپ انجام نشد.');
+            }
+            @chmod($temporaryPath, 0600);
+            $statementCount = Backup::restoreDatabaseSql($this->pdo, $temporaryPath);
+            flash('success', 'بازیابی دیتابیس انجام شد؛ ' . number_format($statementCount) . ' دستور SQL اجرا شد.');
+        } catch (Throwable $exception) {
+            error_log('Admin database restore failed: ' . $exception::class . ': ' . $exception->getMessage());
+            flash('error', 'بازیابی دیتابیس انجام نشد: ' . $exception->getMessage());
+        } finally {
+            if ($temporaryPath !== null && is_file($temporaryPath)) {
+                @unlink($temporaryPath);
+            }
+        }
+        redirect_to('/admin');
+    }
+
     public function items(string $method): void
     {
         if ($method === 'POST') {
